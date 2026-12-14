@@ -1,0 +1,77 @@
+# =====================================================================
+# Coreografía - Actividad 15
+# Cada sección empieza en un momento identificable de la canción. Los
+# tiempos 'inicio' se marcan escuchando la canción con:
+#     ros2 run px100_lab5 marcar_tiempos
+# (Enter al empezar la canción y espacio en cada cambio de sección).
+# Los keyframes se ubican con 'f' = fracción de la sección (0 = inicio,
+# 1 = final), así que al remarcar las secciones toda la coreografía se
+# reacomoda sola. Ángulos en grados [base, hombro, codo, muñeca, pinza].
+# Validar sin mover:  ros2 run px100_lab5 coreografia --validar
+# =====================================================================
+cancion: "Opción elegida del enunciado (completar título y enlace)"
+enlace: ""
+desfase: 0.0            # s que se suman a todos los tiempos (ajuste fino)
+velocidad_limite: 110.0 # °/s máximos permitidos en la coreografía
+
+poses:
+  home:          [0, 0, 0, 0, 0]
+  reverencia:    [0, 20, 15, 25, 0]
+  erguido:       [0, -20, -25, -30, 0]
+  izq:           [55, 0, 20, 15, 25]
+  der:           [-55, 0, 20, 15, -25]
+  izq_alto:      [45, -25, -20, -15, 30]
+  der_alto:      [-45, -25, -20, -15, -30]
+  pinza_abre:    [0, -10, 10, 0, 40]
+  pinza_cierra:  [0, -10, 10, 0, -40]
+  ola_1:         [30, 10, -15, 25, 10]
+  ola_2:         [-30, -10, 25, -25, -10]
+  mira_arriba:   [0, -30, -45, -45, 0]
+  picoteo:       [0, 10, 15, 40, 0]
+  giro_izq:      [90, -15, 10, 20, 35]
+  giro_der:      [-90, -15, 10, 20, -35]
+
+secciones:
+  - {nombre: intro,      inicio: 0.0}
+  - {nombre: verso_1,    inicio: 8.0}
+  - {nombre: coro_1,     inicio: 20.0}
+  - {nombre: verso_2,    inicio: 32.0}
+  - {nombre: coro_2,     inicio: 42.0}
+  - {nombre: final,      inicio: 54.0}
+fin: 62.0
+
+keyframes:
+  # intro: el robot despierta
+  - {seccion: intro, f: 0.0,  pose: home,        nota: inicio en HOME}
+  - {seccion: intro, f: 0.35, pose: reverencia,  nota: saludo}
+  - {seccion: intro, f: 0.7,  pose: erguido,     nota: se incorpora}
+  - {seccion: intro, f: 1.0,  pose: home}
+  # verso 1: mira a los lados al ritmo
+  - {seccion: verso_1, f: 0.2,  pose: izq}
+  - {seccion: verso_1, f: 0.4,  pose: der}
+  - {seccion: verso_1, f: 0.6,  pose: izq_alto}
+  - {seccion: verso_1, f: 0.8,  pose: der_alto}
+  - {seccion: verso_1, f: 1.0,  pose: home}
+  # coro 1: pinza "canta" y ola
+  - {seccion: coro_1, f: 0.12, pose: pinza_abre}
+  - {seccion: coro_1, f: 0.25, pose: pinza_cierra}
+  - {seccion: coro_1, f: 0.37, pose: pinza_abre}
+  - {seccion: coro_1, f: 0.5,  pose: ola_1}
+  - {seccion: coro_1, f: 0.62, pose: ola_2}
+  - {seccion: coro_1, f: 0.75, pose: ola_1}
+  - {seccion: coro_1, f: 0.87, pose: ola_2}
+  - {seccion: coro_1, f: 1.0,  pose: home}
+  # verso 2: picoteo y mirada arriba
+  - {seccion: verso_2, f: 0.25, pose: picoteo}
+  - {seccion: verso_2, f: 0.5,  pose: mira_arriba}
+  - {seccion: verso_2, f: 0.75, pose: picoteo}
+  - {seccion: verso_2, f: 1.0,  pose: home}
+  # coro 2: giros amplios
+  - {seccion: coro_2, f: 0.2,  pose: giro_izq}
+  - {seccion: coro_2, f: 0.5,  pose: giro_der}
+  - {seccion: coro_2, f: 0.8,  pose: giro_izq}
+  - {seccion: coro_2, f: 1.0,  pose: home}
+  # final: reverencia y cierre en HOME
+  - {seccion: final, f: 0.3,  pose: erguido}
+  - {seccion: final, f: 0.65, pose: reverencia,  nota: reverencia final}
+  - {seccion: final, f: 1.0,  pose: home,        nota: fin en HOME}

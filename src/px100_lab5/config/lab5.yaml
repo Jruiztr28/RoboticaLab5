@@ -1,0 +1,63 @@
+# =====================================================================
+# Laboratorio 5 - PhantomX Pincher X100 (ROS 2 Lyrical)
+# Todos los ángulos en GRADOS, en la convención de robot.xacro y /joint_states:
+#   q = 0  -> brazo superior vertical, antebrazo y pinza horizontales.
+#   hombro/codo/muñeca positivos -> el eslabón baja hacia adelante.
+#   base positiva -> giro antihorario visto desde arriba.
+# Los archivos limites.yaml y calibracion.yaml (generados por las
+# actividades 6 y 5) reemplazan los valores correspondientes de este archivo.
+# =====================================================================
+
+robot:
+  joint_names: [waist, shoulder, elbow, wrist, gripper]
+  nombres: [Base, Hombro, Codo, Muñeca, Pinza]
+
+  # Geometría en metros (URDF del curso, contrastada con las mallas STL).
+  geometria:
+    d1: 0.08945   # superficie de apoyo -> eje del hombro
+    L2: 0.1010    # hombro -> codo (componente vertical)
+    Lm: 0.0315    # hombro -> codo (desfase horizontal)
+    L3: 0.1010    # codo -> muñeca
+    L4: 0.1190    # muñeca -> TCP
+
+  home: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+  # Límites mecánicos del servo alrededor del centro (AX-12A: ±150°).
+  limites_fisicos:
+    inferior: [-150.0, -150.0, -150.0, -150.0, -90.0]
+    superior: [ 150.0,  150.0,  150.0,  150.0,  90.0]
+
+  # Límites seguros PROVISIONALES. La Actividad 6 los mide en el robot real
+  # y los guarda en config/limites.yaml, que tiene prioridad.
+  limites_seguros:
+    inferior: [-140.0, -95.0, -100.0, -100.0, -45.0]
+    superior: [ 140.0,  95.0,   95.0,  100.0,  45.0]
+
+  # Corrección de cero (Actividad 5): q_enviado = q_deseado + offset.
+  offsets_cero: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+  # Revisión geométrica: ningún punto del brazo por debajo de estas alturas.
+  z_min_tcp: 0.005          # m sobre la superficie de apoyo
+  z_min_articulaciones: 0.030
+  radio_base: 0.065         # m, cilindro de la base que el TCP no puede invadir
+  altura_base: 0.060
+
+ejecucion:
+  frecuencia_hz: 30.0       # tasa de envío de /pincher/command
+  velocidad_max: 60.0       # °/s, para calcular la duración de los movimientos
+  velocidad_limite: 120.0   # °/s, se rechaza cualquier trayectoria más rápida
+  duracion_min: 1.0         # s
+  tolerancia_llegada: 2.0   # °
+  tiempo_espera_llegada: 4.0  # s
+  # Valor de /pincher/profile_velocity que se envía al iniciar.
+  # AX-12A: 0.111 rpm por unidad (200 ~ 133 °/s). XL430: 0.229 rpm (100 ~ 137 °/s).
+  velocidad_servo: {ax12a: 200, xl430: 100}
+
+# Modelo del servo para el modo --offline (solo para probar sin ROS ni robot).
+simulacion:
+  velocidad_servo: 133.0    # °/s
+  constante_tiempo: 0.06    # s, retardo de primer orden
+  resolucion: 0.293         # ° por unidad (AX-12A)
+  ruido: 0.15               # ° desviación estándar
+  sesgo_cero: [0.9, -1.4, 1.1, -0.6, 0.5]   # ° error de montaje sintético
+  semilla: 7
