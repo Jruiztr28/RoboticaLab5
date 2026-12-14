@@ -9,8 +9,8 @@
 # reacomoda sola. Ángulos en grados [base, hombro, codo, muñeca, pinza].
 # Validar sin mover:  ros2 run px100_lab5 coreografia --validar
 # =====================================================================
-cancion: "Opción elegida del enunciado (completar título y enlace)"
-enlace: ""
+cancion: "Dubidubidu (Chipi Chipi Chapa Chapa) - Christell"
+enlace: "https://www.youtube.com/watch?v=a-utnfedCDE"   # opción 1 del enunciado
 desfase: 0.0            # s que se suman a todos los tiempos (ajuste fino)
 velocidad_limite: 110.0 # °/s máximos permitidos en la coreografía
 
@@ -33,9 +33,9 @@ poses:
 
 secciones:
   - {nombre: intro,      inicio: 0.0}
-  - {nombre: verso_1,    inicio: 8.0}
+  - {nombre: estrofa_1,    inicio: 8.0}
   - {nombre: coro_1,     inicio: 20.0}
-  - {nombre: verso_2,    inicio: 32.0}
+  - {nombre: estrofa_2,    inicio: 32.0}
   - {nombre: coro_2,     inicio: 42.0}
   - {nombre: final,      inicio: 54.0}
 fin: 62.0
@@ -46,13 +46,13 @@ keyframes:
   - {seccion: intro, f: 0.35, pose: reverencia,  nota: saludo}
   - {seccion: intro, f: 0.7,  pose: erguido,     nota: se incorpora}
   - {seccion: intro, f: 1.0,  pose: home}
-  # verso 1: mira a los lados al ritmo
-  - {seccion: verso_1, f: 0.2,  pose: izq}
-  - {seccion: verso_1, f: 0.4,  pose: der}
-  - {seccion: verso_1, f: 0.6,  pose: izq_alto}
-  - {seccion: verso_1, f: 0.8,  pose: der_alto}
-  - {seccion: verso_1, f: 1.0,  pose: home}
-  # coro 1: pinza "canta" y ola
+  # estrofa 1: mira a los lados al ritmo
+  - {seccion: estrofa_1, f: 0.2,  pose: izq}
+  - {seccion: estrofa_1, f: 0.4,  pose: der}
+  - {seccion: estrofa_1, f: 0.6,  pose: izq_alto}
+  - {seccion: estrofa_1, f: 0.8,  pose: der_alto}
+  - {seccion: estrofa_1, f: 1.0,  pose: home}
+  # coro 1 ("chipi chipi chapa chapa"): la pinza "canta" y luego ola en "dubi dubi daba daba"
   - {seccion: coro_1, f: 0.12, pose: pinza_abre}
   - {seccion: coro_1, f: 0.25, pose: pinza_cierra}
   - {seccion: coro_1, f: 0.37, pose: pinza_abre}
@@ -61,12 +61,12 @@ keyframes:
   - {seccion: coro_1, f: 0.75, pose: ola_1}
   - {seccion: coro_1, f: 0.87, pose: ola_2}
   - {seccion: coro_1, f: 1.0,  pose: home}
-  # verso 2: picoteo y mirada arriba
-  - {seccion: verso_2, f: 0.25, pose: picoteo}
-  - {seccion: verso_2, f: 0.5,  pose: mira_arriba}
-  - {seccion: verso_2, f: 0.75, pose: picoteo}
-  - {seccion: verso_2, f: 1.0,  pose: home}
-  # coro 2: giros amplios
+  # estrofa 2: picoteo y mirada arriba (como el gato del meme)
+  - {seccion: estrofa_2, f: 0.25, pose: picoteo}
+  - {seccion: estrofa_2, f: 0.5,  pose: mira_arriba}
+  - {seccion: estrofa_2, f: 0.75, pose: picoteo}
+  - {seccion: estrofa_2, f: 1.0,  pose: home}
+  # coro 2 ("mágico mi dubi dubi, bum bum"): giros amplios de la base
   - {seccion: coro_2, f: 0.2,  pose: giro_izq}
   - {seccion: coro_2, f: 0.5,  pose: giro_der}
   - {seccion: coro_2, f: 0.8,  pose: giro_izq}

@@ -484,13 +484,13 @@ Con el modelo de servo y la corrección de cero aplicada, el error medio de traz
 
 ## 15. Actividad 15 - Coreografía robótica
 
-La coreografía (`config/coreografia.yaml`) dura **62 s** y tiene seis secciones: intro, verso 1, coro 1, verso 2, coro 2 y final. Usa las cinco articulaciones: la base de −90° a 90°, la pinza de −40° a 40° y "ola", "picoteo" y reverencias con hombro, codo y muñeca. Empieza y termina en HOME, y se valida completa antes de moverse: límites, mesa, velocidad ≤ 110 °/s y duración ≥ 45 s.
+La coreografía (`config/coreografia.yaml`) dura **62 s** sobre **"Dubidubidu" (Chipi Chipi Chapa Chapa) de Christell**, la opción 1 del enunciado, y tiene seis secciones: intro, estrofa 1, coro 1, estrofa 2, coro 2 y final. En los coros ("chipi chipi chapa chapa… dubi dubi daba daba") la pinza abre y cierra al ritmo y el brazo hace la "ola". Usa las cinco articulaciones: la base de −90° a 90°, la pinza de −40° a 40° y "ola", "picoteo" y reverencias con hombro, codo y muñeca. Empieza y termina en HOME, y se valida completa antes de moverse: límites, mesa, velocidad ≤ 110 °/s y duración ≥ 45 s.
 
 **Sincronización.** Cada keyframe se ubica como fracción de una sección de la canción. Con `ros2 run px100_lab5 marcar_tiempos` se escucha la canción, se presiona Enter al empezar y espacio en cada cambio de sección (entrada de la voz, coro, puente, final). Los tiempos quedan escritos en el YAML y toda la coreografía se reacomoda a esos momentos identificables. Al ejecutar, `--audio cancion.mp3` reproduce la canción en el mismo instante en que arranca el robot (o se usa la cuenta regresiva para dar play manualmente).
 
 ![Coreografía](resultados/offline/act15_coreografia/act15_coreografia.png)
 
-🔧 Pendiente: elegir la canción, marcar los tiempos reales con `marcar_tiempos` y grabar el video.
+🔧 Pendiente: marcar los tiempos reales de las secciones con `marcar_tiempos` (los actuales son una estimación) y grabar el video.
 
 ---
 

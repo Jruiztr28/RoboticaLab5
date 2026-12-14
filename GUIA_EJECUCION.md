@@ -134,7 +134,7 @@ Los resultados quedan en `resultados/robot/`. Con el robot real, la calibración
 ros2 run px100_lab5 marcar_tiempos
 ```
 
-Pon la canción, presiona Enter justo cuando empiece y espacio en cada cambio de sección: verso 1, coro 1, verso 2, coro 2, final y fin. Luego:
+Pon la canción, presiona Enter justo cuando empiece y espacio en cada cambio de sección: estrofa 1, coro 1, estrofa 2, coro 2, final y fin. Luego:
 
 ```bash
 ros2 run px100_lab5 coreografia --validar
