@@ -18,7 +18,7 @@ Visualization Manager:
     - Alpha: 0.6
       Cell Size: 0.05
       Class: rviz_default_plugins/Grid
-      Color: 170; 170; 175
+      Color: 110; 110; 118
       Enabled: true
       Line Style:
         Line Width: 0.03
@@ -88,7 +88,7 @@ Visualization Manager:
       Value: true
   Enabled: true
   Global Options:
-    Background Color: 40; 44; 52
+    Background Color: 222; 226; 230
     Fixed Frame: world
     Frame Rate: 30
   Name: root
