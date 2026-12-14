@@ -22,7 +22,7 @@ sudo apt-get install -y \
     ros-lyrical-dynamixel-sdk ros-lyrical-xacro ros-lyrical-robot-state-publisher \
     ros-lyrical-joint-state-publisher ros-lyrical-joint-state-publisher-gui \
     ros-lyrical-rviz2 ros-lyrical-tf2-ros ros-lyrical-tf2-tools liburdfdom-tools \
-    python3-tk python3-serial python3-numpy python3-yaml python3-matplotlib python3-pytest \
+    python3-tk python3-serial python3-numpy python3-yaml python3-matplotlib python3-pil python3-pytest \
     ffmpeg git
 
 verde "[2/4] Repositorio en $WS/src/RoboticaLab5"

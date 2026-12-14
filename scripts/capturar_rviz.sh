@@ -16,7 +16,9 @@ SALIDA=$(cd /mnt/c && powershell.exe -NoProfile -ExecutionPolicy Bypass \
     -File "$(wslpath -w "$WIN_OUT/capturar_ventana.ps1")" -Title "RViz" \
     -Out "$(wslpath -w "$WIN_OUT")\\$NOMBRE.png" 2>&1 | tr -d '\r')
 if [ -f "$WIN_OUT/$NOMBRE.png" ]; then
-    cp "$WIN_OUT/$NOMBRE.png" "$DEST/$NOMBRE.png"
+    # solo la vista 3D (la captura de Windows trae también lo que rodea a la ventana)
+    python3 "$RAIZ/scripts/recortar_rviz.py" "$WIN_OUT/$NOMBRE.png" "$DEST/$NOMBRE.png" 2>/dev/null \
+        || echo "  (no se recortó $NOMBRE: instala python3-pil)"
     echo "  [captura] $NOMBRE.png"
 else
     echo "  (no se pudo capturar $NOMBRE: $SALIDA)"

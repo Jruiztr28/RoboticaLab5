@@ -9,7 +9,7 @@
 
 Este repositorio contiene la solución completa del Laboratorio 5: el paquete propio `px100_lab5` (ROS 2, Python) y los paquetes base del curso `pincher_control` y `pincher_description`, construidos a partir de la guía oficial. Con `px100_lab5` se controla el manipulador articulación por articulación y en conjunto. También calibra el cero, aplica los límites seguros y genera trayectorias interpoladas y sinusoidales. Además resuelve la cinemática directa e inversa, permite enseñar y reproducir poses, traza figuras con cinemática inversa y ejecuta una coreografía sincronizada con música.
 
-> **Estado del trabajo.** Todo el software está implementado y probado de dos maneras: sin ROS, con un modelo de servo (`--offline`), y con ROS 2 + RViz usando el controlador del curso en modo `use_hardware:=false`. Las gráficas que aparecen en este README son de referencia y salen del modelo de servo; cada figura lo indica en la esquina. Las mediciones que solo pueden hacerse con el robot físico (actividades 1, 2, 5 y 6, el error real de seguimiento y los videos) están marcadas con 🔧. Para tomarlas se ejecutan los mismos comandos contra el robot, y las gráficas se regeneran solas en `resultados/robot/`.
+> **Estado del trabajo.** Todo el software está implementado y se ejecutó completo de dos maneras: sin ROS, con un modelo de servo (`--offline`, carpeta `resultados/offline`), y con ROS 2 Lyrical + RViz en WSL usando el controlador del curso en modo `use_hardware:=false` (carpeta `resultados/rviz`, capturas en `evidencias/rviz`). Las gráficas de desempeño del README salen del modelo de servo porque este incluye retardo y error de cero; en RViz la posición "medida" es la que publica el controlador sin hardware. Cada figura indica su origen en la esquina. Las mediciones que solo pueden hacerse con el robot físico (actividades 1, 2, 5 y 6, el error real de seguimiento y los videos) están marcadas con 🔧. Para tomarlas se ejecutan los mismos comandos contra el robot, y las gráficas se regeneran solas en `resultados/robot/`.
 
 ## Contenido
 
@@ -215,6 +215,12 @@ El plano muestra la base, el alcance máximo del TCP (326 mm), la zona cómoda d
 | Muñeca | 60, −60, 30 |
 | Pinza | 30, −30, 15 |
 
+Primera posición de cada articulación en RViz (`articular --demo`):
+
+| Base 45° | Hombro 30° | Codo 45° | Muñeca 60° | Pinza 30° |
+|---|---|---|---|---|
+| ![](evidencias/rviz/act04_waist.png) | ![](evidencias/rviz/act04_shoulder.png) | ![](evidencias/rviz/act04_elbow.png) | ![](evidencias/rviz/act04_wrist.png) | ![](evidencias/rviz/act04_gripper.png) |
+
 ![Actividad 4](resultados/offline/act04_individual/act04_individual.png)
 
 ---
@@ -299,6 +305,12 @@ Mientras no se mide en el robot, el sistema usa límites provisionales conservad
 
 **Simultáneo.** Las cinco articulaciones parten y llegan al mismo tiempo con un perfil quíntico, cuya duración la fija la articulación que más se desplaza (60 °/s de velocidad media máxima). Antes de mover se revisan las cinco configuraciones del enunciado. Con la geometría y los límites provisionales las cinco son seguras: la más exigente es la 4, `[85, −20, 55, 25, 0]`, que deja el TCP a 34 mm de la mesa. Si alguna configuración resulta insegura para el robot asignado, el programa la ajusta (recorte a los límites y retroceso del hombro hasta despejar la mesa) e imprime la justificación.
 
+Las cinco configuraciones en RViz:
+
+| 1: [0, 0, 0, 0, 0] | 2: [25, 25, 20, −20, 0] | 3: [−35, 35, −30, 30, 0] | 4: [85, −20, 55, 25, 0] | 5: [80, −35, 55, −45, 0] |
+|---|---|---|---|---|
+| ![](evidencias/rviz/act07_config1.png) | ![](evidencias/rviz/act07_config2.png) | ![](evidencias/rviz/act07_config3.png) | ![](evidencias/rviz/act07_config4.png) | ![](evidencias/rviz/act07_config5.png) |
+
 ![Actividad 7](resultados/offline/act07_simultaneo/act07_simultaneo.png)
 
 **Secuencial (configuración 2).** Se mueve primero la base, luego el hombro, el codo, la muñeca y la pinza, cada una con su propio perfil quíntico.
@@ -380,15 +392,21 @@ $$x = r\cos q_1,\qquad y = r\sin q_1$$
 
 ![Marcos DH](docs/figuras/marcos_dh.png)
 
-El DH se validó contra una cadena de transformaciones copiada junta a junta del `robot.xacro`, que es lo mismo que hace `robot_state_publisher` para RViz. En 2000 configuraciones aleatorias la diferencia máxima fue de 1.4·10⁻¹⁶ m (prueba `test_dh_coincide_con_urdf`). En el launch se publica el marco `tcp` (link4 + 119 mm + Rx 90°), y `cinematica_directa --actividad7` lo compara con el DH en cada una de las configuraciones de la actividad 7:
+El DH se validó contra una cadena de transformaciones copiada junta a junta del `robot.xacro`, que es lo mismo que hace `robot_state_publisher` para RViz. En 2000 configuraciones aleatorias la diferencia máxima fue de 1.4·10⁻¹⁶ m (prueba `test_dh_coincide_con_urdf`). En el launch se publica el marco `tcp` (link4 + 119 mm + Rx 90°), y `cinematica_directa --actividad7` mueve el modelo de RViz a cada configuración de la actividad 7 y compara el DH con la transformación `world → tcp` que calcula `robot_state_publisher`, que es la misma que dibuja RViz:
 
-| # | q1..q4 [°] | x | y | z | roll | pitch | yaw | x cadena URDF | y cadena URDF | z cadena URDF | pitch cadena URDF | dif. modelo [mm] | dif. deseado [mm] |
+| # | q1..q4 [°] | x | y | z | roll | pitch | yaw | x TF de RViz | y TF de RViz | z TF de RViz | pitch TF de RViz | dif. modelo [mm] | dif. deseado [mm] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 0 0 0 0 | 251.5 | -0.0 | 190.5 | 0.0 | 0.0 | 0.0 | 251.5 | -0.0 | 190.5 | 0.0 | 0.000 | 0.00 |
-| 2 | 25 25 20 -20 | 227.0 | 105.9 | 46.0 | 0.0 | 25.0 | 25.0 | 227.0 | 105.9 | 46.0 | 25.0 | 0.000 | 0.00 |
-| 3 | -35 35 -30 30 | 230.9 | -161.7 | 77.1 | 0.0 | 35.0 | -35.0 | 230.9 | -161.7 | 77.1 | 35.0 | 0.000 | 0.00 |
-| 4 | 85 -20 55 25 | 12.0 | 136.8 | 34.1 | 0.0 | 60.0 | 85.0 | 12.0 | 136.8 | 34.1 | 60.0 | 0.000 | 0.00 |
-| 5 | 80 -35 55 -45 | 29.6 | 168.0 | 206.0 | 0.0 | -25.0 | 80.0 | 29.6 | 168.0 | 206.0 | -25.0 | 0.000 | 0.00 |
+| 2 | 25 25 20 -20 | 227.0 | 105.9 | 46.0 | 0.0 | 25.0 | 25.0 | 227.3 | 105.6 | 46.4 | 24.9 | 0.000 | 0.52 |
+| 3 | -35 35 -30 30 | 230.9 | -161.7 | 77.1 | 0.0 | 35.0 | -35.0 | 231.2 | -161.2 | 77.4 | 34.9 | 0.000 | 0.61 |
+| 4 | 85 -20 55 25 | 12.0 | 136.8 | 34.1 | 0.0 | 60.0 | 85.0 | 11.8 | 136.5 | 33.8 | 60.1 | 0.000 | 0.50 |
+| 5 | 80 -35 55 -45 | 29.6 | 168.0 | 206.0 | 0.0 | -25.0 | 80.0 | 29.5 | 168.4 | 205.0 | -24.6 | 0.000 | 1.10 |
+
+La columna **dif. modelo** (DH evaluado en la posición publicada en `/joint_states` frente a la TF de RViz) es 0.000 mm en las cinco configuraciones: el modelo DH es idéntico al de RViz. La **dif. deseado**, de 0.5 a 1.1 mm, se debe a que el controlador redondea cada ángulo a un paso del AX-12A (0.29°), igual que lo hará el servo real. Las posiciones y orientaciones (roll, pitch, yaw) coinciden con lo que se observa en RViz:
+
+| Config. 2 | Config. 3 | Config. 4 | Config. 5 |
+|---|---|---|---|
+| ![](evidencias/rviz/act11_config2.png) | ![](evidencias/rviz/act11_config3.png) | ![](evidencias/rviz/act11_config4.png) | ![](evidencias/rviz/act11_config5.png) |
 
 `ros2 run px100_lab5 cinematica_directa q1 q2 q3 q4` imprime la tabla DH, x, y, z, roll, pitch, yaw y la matriz homogénea de cualquier configuración.
 
@@ -408,19 +426,25 @@ Hay hasta cuatro soluciones (2 bases × 2 codos). La función se verificó con 1
 
 ![Espacio de trabajo](docs/figuras/espacio_trabajo.png)
 
-Pruebas (`cinematica_inversa --pruebas`). El error es la distancia entre el TCP pedido y el que resulta de la posición medida:
+Pruebas (`cinematica_inversa --pruebas`) ejecutadas en ROS 2 + RViz. El error es la distancia entre el TCP pedido y el que resulta de la posición publicada en `/joint_states`:
 
 | # | Descripción | x, y, z [mm] | θ [°] | Soluciones | Válidas | q elegida [°] | Resultado | Error TCP [mm] |
 |---|---|---|---|---|---|---|---|---|
-| 1 | al frente, pinza horizontal | 200, 0, 120 | 0 | 4 | 1 | 0.0 -10.4 57.9 -47.5 | base frente, codo arriba | 2.0 |
-| 2 | izquierda, pinza a 45° | 180, 90, 60 | 45 | 4 | 1 | 26.6 -2.0 30.0 17.0 | base frente, codo arriba | 0.7 |
-| 3 | derecha, cerca de la mesa | 150, -120, 40 | 70 | 4 | 1 | -38.7 13.7 2.6 53.7 | base frente, codo arriba | 2.3 |
-| 4 | lateral, base a 90° | 0, 190, 100 | 20 | 4 | 1 | 90.0 -21.1 53.6 -12.5 | base frente, codo arriba | 0.5 |
+| 1 | al frente, pinza horizontal | 200, 0, 120 | 0 | 4 | 1 | 0.0 -10.4 57.9 -47.5 | base frente, codo arriba | 0.2 |
+| 2 | izquierda, pinza a 45° | 180, 90, 60 | 45 | 4 | 1 | 26.6 -2.0 30.0 17.0 | base frente, codo arriba | 0.6 |
+| 3 | derecha, cerca de la mesa | 150, -120, 40 | 70 | 4 | 1 | -38.7 13.7 2.6 53.7 | base frente, codo arriba | 0.4 |
+| 4 | lateral, base a 90° | 0, 190, 100 | 20 | 4 | 1 | 90.0 -21.1 53.6 -12.5 | base frente, codo arriba | 0.1 |
 | 5 | pinza vertical hacia la mesa | 130, 30, 25 | 90 | 4 | 1 | 13.0 6.0 19.0 65.0 | base frente, codo arriba | 0.3 |
-| 6 | alto, pinza apuntando arriba | 120, 0, 260 | -60 | 4 | 1 | 0.0 -36.8 55.4 -78.6 | base frente, codo arriba | 0.8 |
-| 7 | codo arriba y codo abajo válidos | 220, 0, 160 | 45 | 4 | 2 | 0.0 18.7 -61.9 88.2 | base frente, codo arriba | 1.6 |
+| 6 | alto, pinza apuntando arriba | 120, 0, 260 | -60 | 4 | 1 | 0.0 -36.8 55.4 -78.6 | base frente, codo arriba | 0.5 |
+| 7 | codo arriba y codo abajo válidos | 220, 0, 160 | 45 | 4 | 2 | 0.0 18.7 -61.9 88.2 | base frente, codo arriba | 0.4 |
 | 8 | fuera del alcance (no alcanzable) | 380, 0, 100 | 0 | 0 | 0 | — | NO ALCANZABLE | — |
 | 9 | detrás del robot | -170, 0, 120 | 0 | 4 | 0 | — | ALCANZABLE GEOMÉTRICAMENTE, pero todas las soluciones violan límites. | — |
+
+| Punto 1 | Punto 2 | Punto 3 | Punto 4 |
+|---|---|---|---|
+| ![](evidencias/rviz/act12_punto1.png) | ![](evidencias/rviz/act12_punto2.png) | ![](evidencias/rviz/act12_punto3.png) | ![](evidencias/rviz/act12_punto4.png) |
+| **Punto 5 (pinza vertical)** | **Punto 6 (pinza hacia arriba)** | **Punto 7 (codo arriba elegido)** | |
+| ![](evidencias/rviz/act12_punto5.png) | ![](evidencias/rviz/act12_punto6.png) | ![](evidencias/rviz/act12_punto7.png) | |
 
 Detalle completo de soluciones por punto en `resultados/*/act12_cinematica_inversa/` y en la salida del programa. El punto 7 tiene codo arriba y codo abajo válidos, y se elige el más cercano. El punto 8 está fuera del alcance máximo (326 mm). El punto 9 es alcanzable geométricamente, pero exige girar la base 180° o doblar el codo más allá de sus límites, así que se informa y no se mueve el robot.
 
@@ -478,7 +502,13 @@ El trazado es **virtual en RViz** (y con marcador si el docente aprueba el sopor
 | **Círculo** | **Iniciales JC** |
 | ![](resultados/offline/act14_trazado/act14_circulo.png) | ![](resultados/offline/act14_trazado/act14_iniciales.png) |
 
-Con el modelo de servo y la corrección de cero aplicada, el error medio de trazo es de 0.8 mm (máximo 2.8 mm).
+Con el modelo de servo y la corrección de cero aplicada, el error medio de trazo es de 0.8 mm (máximo 2.8 mm). En ROS 2 + RViz el error medio fue de 0.43 a 0.49 mm (máximo 1.3 mm), limitado por la resolución de 0.29° del controlador.
+
+Trazos en RViz (verde: trayectoria deseada; rojo: recorrido del TCP), en el momento en que el robot termina cada figura:
+
+| Cuadrado | Triángulo | Círculo | Iniciales JC |
+|---|---|---|---|
+| ![](evidencias/rviz/act14_cuadrado.png) | ![](evidencias/rviz/act14_triangulo.png) | ![](evidencias/rviz/act14_circulo.png) | ![](evidencias/rviz/act14_iniciales.png) |
 
 ---
 
