@@ -25,7 +25,7 @@ pkill -f "lab5.launch.py" 2>/dev/null; pkill -f rviz2 2>/dev/null; pkill -f cont
 pkill -f robot_state_publisher 2>/dev/null; pkill -f static_transform_publisher 2>/dev/null
 sleep 1
 rm -f /dev/shm/fastdds_* /dev/shm/sem.fastdds_* /dev/shm/fastrtps_* 2>/dev/null
-ros2 daemon stop >/dev/null 2>&1; ros2 daemon start >/dev/null 2>&1
+ros2 daemon stop >/dev/null 2>&1
 
 mkdir -p "$RAIZ/resultados/rviz"
 LOG="$RAIZ/resultados/rviz/launch.log"
@@ -34,8 +34,11 @@ setsid ros2 launch px100_lab5 lab5.launch.py use_hardware:=false > "$LOG" 2>&1 &
 LANZ=$!
 limpiar() { kill -INT -"$LANZ" 2>/dev/null; sleep 2; kill -9 -"$LANZ" 2>/dev/null; }
 trap limpiar EXIT
-if ! timeout 40 ros2 topic echo /joint_states --once >/dev/null 2>&1; then
-    rojo "No llegó /joint_states en 40 s. Revisa $LOG"; exit 1
+if ! python3 "$RAIZ/scripts/esperar_joint_states.py" 40; then
+    rojo "No llegó /joint_states en 40 s. Diagnóstico en $LOG"
+    { echo; echo "== ros2 node list"; timeout 10 ros2 node list --no-daemon;
+      echo "== ros2 topic list"; timeout 10 ros2 topic list --no-daemon; env | grep -E "^ROS|^RMW"; } >> "$LOG" 2>&1
+    exit 1
 fi
 sleep 8   # que RViz termine de cargar el modelo
 

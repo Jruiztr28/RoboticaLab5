@@ -13,7 +13,7 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -36,8 +36,11 @@ def generate_launch_description():
                               description='GUI Tkinter del curso (no usar junto a los programas)'),
         DeclareLaunchArgument('start_rviz', default_value='true'),
     ]
+    # GroupAction con scoped=True: los argumentos que se pasan al launch incluido
+    # (p. ej. start_rviz:=false para no abrir el RViz del curso) no deben
+    # sobrescribir los de este archivo.
     return LaunchDescription(args + [
-        IncludeLaunchDescription(sistema, launch_arguments={
+        GroupAction(scoped=True, forwarding=True, actions=[IncludeLaunchDescription(sistema, launch_arguments={
             'motor_model': LaunchConfiguration('motor_model'),
             'use_hardware': LaunchConfiguration('use_hardware'),
             'port': LaunchConfiguration('port'),
@@ -46,7 +49,7 @@ def generate_launch_description():
             'start_gui': LaunchConfiguration('start_gui'),
             'start_rviz': 'false',
             'use_meshes': LaunchConfiguration('use_meshes'),
-        }.items()),
+        }.items())]),
         Node(
             package='tf2_ros', executable='static_transform_publisher', name='tcp_tf',
             arguments=['--x', '0.119', '--y', '0', '--z', '0',
