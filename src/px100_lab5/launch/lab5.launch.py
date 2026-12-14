@@ -59,6 +59,9 @@ def generate_launch_description():
         Node(
             package='rviz2', executable='rviz2', name='rviz2', output='screen',
             arguments=['-d', os.path.join(lab_share, 'rviz', 'lab5.rviz')],
+            # En WSLg Qt usa Wayland por defecto y Ogre (GLX) no puede crear la
+            # ventana de render ("Invalid parentWindowHandle"): se fuerza X11.
+            additional_env={'QT_QPA_PLATFORM': 'xcb'},
             condition=IfCondition(LaunchConfiguration('start_rviz')),
         ),
     ])
