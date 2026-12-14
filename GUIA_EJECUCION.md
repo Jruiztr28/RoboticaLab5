@@ -9,7 +9,7 @@ Esta guía parte del Ubuntu 26.04 en WSL con ROS 2 Lyrical que se dejó instalad
 ## Parte 1 - Instalación (una sola vez)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Jruiztr28/roboticalab5/main/scripts/instalar_lab5_wsl.sh -o ~/instalar_lab5_wsl.sh && bash ~/instalar_lab5_wsl.sh
+mkdir -p ~/ros2_lyrical/phantom_ws/src && git clone https://github.com/Jruiztr28/RoboticaLab5.git ~/ros2_lyrical/phantom_ws/src/RoboticaLab5 && bash ~/ros2_lyrical/phantom_ws/src/RoboticaLab5/scripts/instalar_lab5_wsl.sh
 ```
 
 El script hace lo siguiente:

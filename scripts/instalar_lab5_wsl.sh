@@ -9,7 +9,7 @@
 # Uso:  bash instalar_lab5_wsl.sh
 # =============================================================================
 set -eo pipefail
-REPO_URL="${REPO_URL:-https://github.com/Jruiztr28/roboticalab5.git}"
+REPO_URL="${REPO_URL:-https://github.com/Jruiztr28/RoboticaLab5.git}"
 WS="$HOME/ros2_lyrical/phantom_ws"
 verde() { printf '\033[1;32m%s\033[0m\n' "$*"; }
 rojo()  { printf '\033[1;31m%s\033[0m\n' "$*"; }
