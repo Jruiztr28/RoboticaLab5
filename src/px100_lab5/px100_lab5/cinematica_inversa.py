@@ -25,14 +25,14 @@ from px100_lab5.kinematics import (alcance_maximo, cinematica_directa, cinematic
 from px100_lab5.robot import (argumentos_comunes, carpeta_resultados, crear_robot,
                               ejecutar_programa, modo_de, parsear)
 
-PUNTOS_PRUEBA = [  # x, y, z [mm], θ [°], descripción
-    (200.0, 0.0, 120.0, 0.0, 'al frente, pinza horizontal'),
-    (180.0, 90.0, 60.0, 45.0, 'izquierda, pinza a 45°'),
-    (150.0, -120.0, 40.0, 70.0, 'derecha, cerca de la mesa'),
-    (0.0, 190.0, 100.0, 20.0, 'lateral, base a 90°'),
-    (130.0, 30.0, 25.0, 90.0, 'pinza vertical hacia la mesa'),
-    (120.0, 0.0, 260.0, -60.0, 'alto, pinza apuntando arriba'),
-    (220.0, 0.0, 160.0, 45.0, 'codo arriba y codo abajo válidos'),
+PUNTOS_PRUEBA = [  # x, y, z [mm], θ [°], descripción (robot del KIT, límites de la Act. 6)
+    (180.0, 0.0, 200.0, 0.0, 'al frente, pinza horizontal'),
+    (150.0, 90.0, 120.0, 45.0, 'izquierda, pinza a 45°'),
+    (150.0, -120.0, 60.0, 70.0, 'derecha, cerca de la mesa'),
+    (0.0, 150.0, 200.0, 20.0, 'lateral, base a 90°'),
+    (130.0, 30.0, 40.0, 90.0, 'pinza vertical hacia la mesa'),
+    (80.0, 0.0, 340.0, -45.0, 'alto, pinza apuntando arriba'),
+    (190.0, 0.0, 340.0, -30.0, 'codo arriba y codo abajo válidos'),
     (380.0, 0.0, 100.0, 0.0, 'fuera del alcance (no alcanzable)'),
     (-170.0, 0.0, 120.0, 0.0, 'detrás del robot'),
 ]

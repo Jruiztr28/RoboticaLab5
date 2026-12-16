@@ -15,12 +15,13 @@ el URDF.
 
 import argparse
 import math
+import os
 
 import numpy as np
 
 from px100_lab5.interfaz import tabla, tabla_md
 from px100_lab5.kinematics import (cinematica_directa, fk_urdf, rpy_desde_matriz, tabla_dh)
-from px100_lab5.movimientos import CONFIGURACIONES
+from px100_lab5.movimientos import CONFIGURACIONES, revisar_configuraciones
 from px100_lab5.robot import (argumentos_comunes, carpeta_resultados, crear_robot,
                               ejecutar_programa, modo_de, parsear)
 
@@ -78,11 +79,15 @@ def main(args=None) -> None:
     def programa():
         filas, filas_md = [], []
         robot.home()
-        for k, q in enumerate(CONFIGURACIONES, 1):
+        configs = (revisar_configuraciones(robot) if robot.modo == 'ros'
+                   else [(k, q, '') for k, q in enumerate(CONFIGURACIONES, 1)])
+        for k, q, _ in configs:
             f = cinematica_directa(np.radians(q[:4]), g)
             if robot.modo == 'ros':
                 robot.mover_a(q, etiqueta=f'config {k}')
                 robot.mantener(q, 1.0)
+                if os.environ.get('LAB5_PAUSA') == '1':
+                    input(f'  Configuración {k} {[round(v, 1) for v in q]}: tomen la foto y presionen Enter... ')
                 robot.captura(f'act11_config{k}')
                 tf = robot.tf_tcp()
                 if tf is None:
