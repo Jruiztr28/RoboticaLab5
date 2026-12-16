@@ -1,6 +1,7 @@
 # =====================================================================
 # Coreografía - Actividad 15
-# Versión corta (~1 min): intro sin voz, primera estrofa en dos partes y coro.
+# Versión corta (1:00): intro sin voz 0:00-0:19, estrofa 1 parte 1 0:19-0:32,
+# estrofa 1 parte 2 0:32-0:45 y coro 0:45-1:00 (tiempos del video de YouTube).
 # Cada sección empieza en un momento identificable de la canción. Los
 # tiempos 'inicio' se marcan escuchando la canción con:
 #     ros2 run px100_lab5 marcar_tiempos
@@ -35,9 +36,9 @@ poses:
 
 secciones:
   - {nombre: intro,        inicio: 0.0}
-  - {nombre: estrofa_1a,   inicio: 12.0}
-  - {nombre: estrofa_1b,   inicio: 26.0}
-  - {nombre: coro,         inicio: 40.0}
+  - {nombre: estrofa_1a,   inicio: 19.0}
+  - {nombre: estrofa_1b,   inicio: 32.0}
+  - {nombre: coro,         inicio: 45.0}
 fin: 60.0
 
 keyframes:
