@@ -41,6 +41,7 @@ def generate_launch_description():
             output='screen',
             parameters=[{
                 'motor_model': LaunchConfiguration('motor_model'),
+                'joint_signs': [1.0, 1.0, 1.0, 1.0, 1.0],  # LAB5: PhantomX del KIT (verificado 16/12/2026)
                 'use_hardware': ParameterValue(
                     LaunchConfiguration('use_hardware'),
                     value_type=bool,
