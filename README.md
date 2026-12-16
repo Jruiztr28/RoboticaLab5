@@ -9,7 +9,7 @@
 
 Este repositorio contiene la solución completa del Laboratorio 5: el paquete propio `px100_lab5` (ROS 2, Python) y los paquetes base del curso `pincher_control` y `pincher_description`, construidos a partir de la guía oficial. Con `px100_lab5` se controla el manipulador articulación por articulación y en conjunto. También calibra el cero, aplica los límites seguros y genera trayectorias interpoladas y sinusoidales. Además resuelve la cinemática directa e inversa, permite enseñar y reproducir poses, traza figuras con cinemática inversa y ejecuta una coreografía sincronizada con música.
 
-> **Robot real (15/12/2026).** Actividades 1 a 6 hechas con el PhantomX Pincher del KIT; el paquete quedó adaptado a sus medidas y a la convención q = 0 → brazo recto (ver secciones 3 y 4). Las tablas y gráficas de las actividades 4 a 15 que siguen son de la versión PX100 (offline/RViz) y se regeneran al correrlas en el robot.
+> **Robot real (15/12/2026).** Actividades 1 a 8 hechas con el PhantomX Pincher del KIT; el paquete quedó adaptado a sus medidas y a la convención q = 0 → brazo recto (ver secciones 3 y 4). Las tablas y gráficas de las actividades 4 a 15 que siguen son de la versión PX100 (offline/RViz) y se regeneran al correrlas en el robot.
 
 > **Estado del trabajo.** Todo el software está implementado y se ejecutó completo de dos maneras: sin ROS, con un modelo de servo (`--offline`, carpeta `resultados/offline`), y con ROS 2 Lyrical + RViz en WSL usando el controlador del curso en modo `use_hardware:=false` (carpeta `resultados/rviz`, capturas en `evidencias/rviz`). Las gráficas de desempeño del README salen del modelo de servo porque este incluye retardo y error de cero; en RViz la posición "medida" es la que publica el controlador sin hardware. Cada figura indica su origen en la esquina. Las mediciones que solo pueden hacerse con el robot físico (actividades 1, 2, 5 y 6, el error real de seguimiento y los videos) están marcadas con 🔧. Para tomarlas se ejecutan los mismos comandos contra el robot, y las gráficas se regeneran solas en `resultados/robot/`.
 
@@ -352,11 +352,34 @@ Con estos límites, la configuración 5 de la Actividad 7 (hombro −35°) queda
 
 ---
 
-## 8. Actividades 7 y 8 - Movimiento simultáneo y secuencial
+## 8. Actividades 7 y 8 - Movimiento simultáneo y secuencial ✅
 
 **Simultáneo.** Las cinco articulaciones parten y llegan al mismo tiempo con un perfil quíntico, cuya duración la fija la articulación que más se desplaza (60 °/s de velocidad media máxima). Antes de mover se revisan las cinco configuraciones del enunciado. Con la geometría y los límites provisionales las cinco son seguras: la más exigente es la 4, `[85, −20, 55, 25, 0]`, que deja el TCP a 34 mm de la mesa. Si alguna configuración resulta insegura para el robot asignado, el programa la ajusta (recorte a los límites y retroceso del hombro hasta despejar la mesa) e imprime la justificación.
 
-Las cinco configuraciones en RViz:
+**Robot real (16/12/2026).** Video de las dos actividades: [`evidencias/robot/Act7y8.mp4`](evidencias/robot/Act7y8.mp4). Con los límites medidos en la Actividad 6, la configuración 5 (hombro −35°) quedó fuera de rango y el programa la ejecutó con el hombro en −31°, el límite inferior seguro. Las otras cuatro se ejecutaron tal como las pide el enunciado. Posiciones del TCP con la geometría medida (q = 0 es el brazo recto):
+
+| Configuración | q [°] | TCP x, y, z [mm] |
+|---|---|---|
+| 1 | 0, 0, 0, 0, 0 | 0.0, 0.0, 427.2 |
+| 2 | 25, 25, 20, −20, 0 | 142.4, 66.4, 377.9 |
+| 3 | −35, 35, −30, 30, 0 | 99.0, −69.3, 391.6 |
+| 4 | 85, −20, 55, 25, 0 | 8.8, 100.8, 357.4 |
+| 5 (ajustada) | 80, −31, 55, −45, 0 | −7.5, −42.5, 397.0 |
+
+![Actividad 7 - robot real](resultados/robot/act07_simultaneo/act07_simultaneo.png)
+
+Comparación de la Actividad 8 en el robot real, de HOME a la configuración 2 (posiciones medidas por los servos):
+
+| Modo | Tiempo [s] | Recorrido TCP [mm] | Distancia directa [mm] | Jerk RMS [°/s³] |
+|---|---|---|---|---|
+| simultáneo | 1.91 | 183 | 164 | 399 |
+| secuencial | 4.81 | 300 | 180 | 239 |
+
+![Trayectoria del TCP - robot real](resultados/robot/act08_secuencial/act08_trayectoria_tcp.png)
+
+Con el robot real se mantiene la conclusión del modelo: el secuencial tarda unas 2.5 veces más y el TCP recorre 1.6 veces más distancia, mientras que el simultáneo va casi en línea recta. Los tiempos reales son mayores que los planificados (1.0 s y 4.0 s) porque el AX-12A llega a cada referencia con retraso. En HOME el TCP está sobre el eje de la base, así que el primer movimiento del secuencial (solo la base) casi no lo desplaza. Las trayectorias medidas tienen quiebres porque los servos se leen a 20 Hz y algunas lecturas se pierden.
+
+Versión de referencia (modelo de servo, geometría PX100). Las cinco configuraciones en RViz:
 
 | 1: [0, 0, 0, 0, 0] | 2: [25, 25, 20, −20, 0] | 3: [−35, 35, −30, 30, 0] | 4: [85, −20, 55, 25, 0] | 5: [80, −35, 55, −45, 0] |
 |---|---|---|---|---|
@@ -583,7 +606,7 @@ Todos los videos comienzan con la introducción oficial de LabSIR.
 |---|---|
 | Identificación de motores (Act. 2) | [`evidencias/robot/Act2.mp4`](evidencias/robot/Act2.mp4) |
 | Movimiento individual (Act. 4) | [`evidencias/robot/Act4.mp4`](evidencias/robot/Act4.mp4) |
-| Movimiento simultáneo y secuencial (Act. 7 y 8) | 🔧 *pendiente* |
+| Movimiento simultáneo y secuencial (Act. 7 y 8) | [`evidencias/robot/Act7y8.mp4`](evidencias/robot/Act7y8.mp4) |
 | Enseñanza y repetición de poses (Act. 13) | 🔧 *pendiente* |
 | Trazado de las figuras (Act. 14) | 🔧 *pendiente* |
 | Coreografía completa (Act. 15) | 🔧 *pendiente* |

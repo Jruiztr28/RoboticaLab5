@@ -1,0 +1,18 @@
+{
+  "simultáneo": {
+    "tiempo": 1.9088334263333613,
+    "largo_tcp_mm": 182.92053460406296,
+    "distancia_directa_mm": 164.0862558009883,
+    "jerk_rms": 398.6416798293753,
+    "paradas": null,
+    "jerk_rms_planificado": 501.7316697071222
+  },
+  "secuencial": {
+    "tiempo": 4.80929086333302,
+    "largo_tcp_mm": 299.8051474681718,
+    "distancia_directa_mm": 180.44323131507255,
+    "jerk_rms": 238.5201429256781,
+    "paradas": null,
+    "jerk_rms_planificado": 235.85485458855086
+  }
+}
