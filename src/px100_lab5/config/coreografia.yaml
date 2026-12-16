@@ -1,5 +1,6 @@
 # =====================================================================
 # Coreografía - Actividad 15
+# Versión corta (~1 min): intro sin voz, primera estrofa en dos partes y coro.
 # Cada sección empieza en un momento identificable de la canción. Los
 # tiempos 'inicio' se marcan escuchando la canción con:
 #     ros2 run px100_lab5 marcar_tiempos
@@ -33,45 +34,35 @@ poses:
   giro_der:      [-90, -15, 100, 20, -92.6]
 
 secciones:
-  - {nombre: intro,      inicio: 0.0}
-  - {nombre: estrofa_1,    inicio: 8.0}
-  - {nombre: coro_1,     inicio: 20.0}
-  - {nombre: estrofa_2,    inicio: 32.0}
-  - {nombre: coro_2,     inicio: 42.0}
-  - {nombre: final,      inicio: 54.0}
-fin: 62.0
+  - {nombre: intro,        inicio: 0.0}
+  - {nombre: estrofa_1a,   inicio: 12.0}
+  - {nombre: estrofa_1b,   inicio: 26.0}
+  - {nombre: coro,         inicio: 40.0}
+fin: 60.0
 
 keyframes:
-  # intro: el robot despierta
+  # intro (sin voz): el robot despierta y saluda
   - {seccion: intro, f: 0.0,  pose: home,        nota: inicio en HOME}
   - {seccion: intro, f: 0.35, pose: reverencia,  nota: saludo}
   - {seccion: intro, f: 0.7,  pose: erguido,     nota: se incorpora}
   - {seccion: intro, f: 1.0,  pose: home}
-  # estrofa 1: mira a los lados al ritmo
-  - {seccion: estrofa_1, f: 0.2,  pose: izq}
-  - {seccion: estrofa_1, f: 0.4,  pose: der}
-  - {seccion: estrofa_1, f: 0.6,  pose: izq_alto}
-  - {seccion: estrofa_1, f: 0.8,  pose: der_alto}
-  - {seccion: estrofa_1, f: 1.0,  pose: home}
-  # coro 1 ("chipi chipi chapa chapa"): la pinza "canta" y luego ola en "dubi dubi daba daba"
-  - {seccion: coro_1, f: 0.16, pose: pinza_abre}
-  - {seccion: coro_1, f: 0.27, pose: pinza_cierra}
-  - {seccion: coro_1, f: 0.4,  pose: pinza_abre}
-  - {seccion: coro_1, f: 0.52, pose: ola_1}
-  - {seccion: coro_1, f: 0.64, pose: ola_2}
-  - {seccion: coro_1, f: 0.76, pose: ola_1}
-  - {seccion: coro_1, f: 1.0,  pose: home}
-  # estrofa 2: picoteo y mirada arriba (como el gato del meme)
-  - {seccion: estrofa_2, f: 0.25, pose: picoteo}
-  - {seccion: estrofa_2, f: 0.5,  pose: mira_arriba}
-  - {seccion: estrofa_2, f: 0.75, pose: picoteo}
-  - {seccion: estrofa_2, f: 1.0,  pose: home}
-  # coro 2 ("mágico mi dubi dubi, bum bum"): giros amplios de la base
-  - {seccion: coro_2, f: 0.2,  pose: giro_izq}
-  - {seccion: coro_2, f: 0.5,  pose: giro_der}
-  - {seccion: coro_2, f: 0.8,  pose: giro_izq}
-  - {seccion: coro_2, f: 1.0,  pose: home}
-  # final: reverencia y cierre en HOME
-  - {seccion: final, f: 0.3,  pose: erguido}
-  - {seccion: final, f: 0.65, pose: reverencia,  nota: reverencia final}
-  - {seccion: final, f: 1.0,  pose: home,        nota: fin en HOME}
+  # primera estrofa, parte 1: mira a los lados al ritmo
+  - {seccion: estrofa_1a, f: 0.2,  pose: izq}
+  - {seccion: estrofa_1a, f: 0.4,  pose: der}
+  - {seccion: estrofa_1a, f: 0.6,  pose: izq_alto}
+  - {seccion: estrofa_1a, f: 0.8,  pose: der_alto}
+  - {seccion: estrofa_1a, f: 1.0,  pose: home}
+  # primera estrofa, parte 2: picoteo y mirada arriba (como el gato del meme)
+  - {seccion: estrofa_1b, f: 0.25, pose: picoteo}
+  - {seccion: estrofa_1b, f: 0.5,  pose: mira_arriba}
+  - {seccion: estrofa_1b, f: 0.75, pose: picoteo}
+  - {seccion: estrofa_1b, f: 1.0,  pose: home}
+  # coro ("chipi chipi chapa chapa, dubi dubi daba daba"): la pinza canta, ola y giro final
+  - {seccion: coro, f: 0.15, pose: pinza_abre}
+  - {seccion: coro, f: 0.25, pose: pinza_cierra}
+  - {seccion: coro, f: 0.35, pose: pinza_abre}
+  - {seccion: coro, f: 0.46, pose: ola_1}
+  - {seccion: coro, f: 0.58, pose: ola_2}
+  - {seccion: coro, f: 0.7,  pose: ola_1}
+  - {seccion: coro, f: 0.85, pose: giro_izq}
+  - {seccion: coro, f: 1.0,  pose: home,        nota: fin en HOME}
