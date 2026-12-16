@@ -128,12 +128,12 @@ def main(args=None) -> None:
     parser = argparse.ArgumentParser(description='Actividad 14 - trazado de figuras')
     parser.add_argument('--figura', default='cuadrado',
                         choices=['cuadrado', 'triangulo', 'circulo', 'iniciales'])
-    parser.add_argument('--centro', type=float, nargs=2, default=[100.0, 0.0],
+    parser.add_argument('--centro', type=float, nargs=2, default=[120.0, 0.0],
                         help='mm (por defecto, centro de la zona blanca del KIT)')
     parser.add_argument('--tam', type=float, default=80.0, help='lado/diámetro en mm')
-    parser.add_argument('--z', type=float, default=30.0, help='altura del TCP al dibujar (mm)')
+    parser.add_argument('--z', type=float, default=90.0, help='altura del TCP al dibujar (mm)')
     parser.add_argument('--levantar', type=float, default=25.0, help='mm sobre el plano entre trazos')
-    parser.add_argument('--theta', type=float, default=60.0, help='inclinación de la pinza (°)')
+    parser.add_argument('--theta', type=float, default=75.0, help='inclinación de la pinza (°)')
     parser.add_argument('--vel', type=float, default=25.0, help='mm/s al dibujar')
     parser.add_argument('--solo-plan', action='store_true', help='validar sin mover')
     argumentos_comunes(parser)

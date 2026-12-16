@@ -23,8 +23,8 @@ poses:
   der:           [-55, 0, 110, 15, -82.6]
   izq_alto:      [45, -25, 70, -15, -27.6]
   der_alto:      [-45, -25, 70, -15, -87.6]
-  pinza_abre:    [0, -10, 100, 0, -17.6]
-  pinza_cierra:  [0, -10, 100, 0, -97.6]
+  pinza_abre:    [0, -10, 100, 0, -27.6]
+  pinza_cierra:  [0, -10, 100, 0, -87.6]
   ola_1:         [30, 10, 75, 25, -47.6]
   ola_2:         [-30, -10, 115, -25, -67.6]
   mira_arriba:   [0, -30, 45, -45, -57.6]
@@ -54,13 +54,12 @@ keyframes:
   - {seccion: estrofa_1, f: 0.8,  pose: der_alto}
   - {seccion: estrofa_1, f: 1.0,  pose: home}
   # coro 1 ("chipi chipi chapa chapa"): la pinza "canta" y luego ola en "dubi dubi daba daba"
-  - {seccion: coro_1, f: 0.12, pose: pinza_abre}
-  - {seccion: coro_1, f: 0.25, pose: pinza_cierra}
-  - {seccion: coro_1, f: 0.37, pose: pinza_abre}
-  - {seccion: coro_1, f: 0.5,  pose: ola_1}
-  - {seccion: coro_1, f: 0.62, pose: ola_2}
-  - {seccion: coro_1, f: 0.75, pose: ola_1}
-  - {seccion: coro_1, f: 0.87, pose: ola_2}
+  - {seccion: coro_1, f: 0.16, pose: pinza_abre}
+  - {seccion: coro_1, f: 0.27, pose: pinza_cierra}
+  - {seccion: coro_1, f: 0.4,  pose: pinza_abre}
+  - {seccion: coro_1, f: 0.52, pose: ola_1}
+  - {seccion: coro_1, f: 0.64, pose: ola_2}
+  - {seccion: coro_1, f: 0.76, pose: ola_1}
   - {seccion: coro_1, f: 1.0,  pose: home}
   # estrofa 2: picoteo y mirada arriba (como el gato del meme)
   - {seccion: estrofa_2, f: 0.25, pose: picoteo}

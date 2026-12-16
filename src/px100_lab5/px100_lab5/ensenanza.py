@@ -199,23 +199,23 @@ def modo_demo(ens: Ensenanza, carpeta: Path) -> None:
     ens.poses = []
     print('== Enseñanza: mover a cada pose y guardarla ==')
     for nombre, q in POSES_DEMO:
-        robot.mover_a(q, T=1.5, etiqueta=f'enseñar {nombre}', registro=reg)
+        robot.mover_a(q, T=2.5, etiqueta=f'enseñar {nombre}', registro=reg)
         ens.agregar(nombre)
-    ens.transicion = 2.0
+    ens.transicion = 2.5
     ens.guardar_yaml()
     ens.listar()
-    marcas = [(reg.t[-1], 'rep. 2.0 s')]
-    print('\n== Reproducción con transición de 2.0 s ==')
+    marcas = [(reg.t[-1], 'rep. 2.5 s')]
+    print('\n== Reproducción con transición de 2.5 s ==')
     robot.home(registro=reg)
     ens.reproducir(registro=reg)
-    print('\n== Reproducción con transición de 1.4 s ==')
+    print('\n== Reproducción con transición de 2.0 s ==')
     robot.home(registro=reg)
-    marcas.append((reg.t[-1], 'rep. 1.4 s'))
-    ens.reproducir(transicion=1.4, registro=reg)
+    marcas.append((reg.t[-1], 'rep. 2.0 s'))
+    ens.reproducir(transicion=2.0, registro=reg)
     print('\n== Reproducción detenida a los 5 s ==')
     robot.home(registro=reg)
     marcas.append((reg.t[-1], 'parada'))
-    ens.reproducir(transicion=1.5, detener_en=5.0, registro=reg)
+    ens.reproducir(transicion=2.5, detener_en=5.0, registro=reg)
     robot.home(registro=reg)
     reg.guardar_csv(carpeta / 'registro.csv')
     t, des, _, med = reg.arrays()
