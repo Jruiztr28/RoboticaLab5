@@ -1,4 +1,4 @@
-[lab5_articular] modo=ros | límites: lab5.yaml (provisionales) | offsets: lab5.yaml [0.0, 0.0, 0.0, 0.0, 0.0]°
+[lab5_articular] modo=ros | límites: limites.yaml (Actividad 6) | offsets: calibracion.yaml (Actividad 5) [0.38, 0.1, 0.47, 0.18, 0.41]°
 
 == Base ==
   -> Base a 45.0°

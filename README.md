@@ -9,9 +9,9 @@
 
 Este repositorio contiene la solución completa del Laboratorio 5: el paquete propio `px100_lab5` (ROS 2, Python) y los paquetes base del curso `pincher_control` y `pincher_description`, construidos a partir de la guía oficial. Con `px100_lab5` se controla el manipulador articulación por articulación y en conjunto. También calibra el cero, aplica los límites seguros y genera trayectorias interpoladas y sinusoidales. Además resuelve la cinemática directa e inversa, permite enseñar y reproducir poses, traza figuras con cinemática inversa y ejecuta una coreografía sincronizada con música.
 
-> **Robot real (15/12/2026).** Actividades 1 a 8 hechas con el PhantomX Pincher del KIT; el paquete quedó adaptado a sus medidas y a la convención q = 0 → brazo recto (ver secciones 3 y 4). Las tablas y gráficas de las actividades 4 a 15 que siguen son de la versión PX100 (offline/RViz) y se regeneran al correrlas en el robot.
+> **Robot real (15 y 16/12/2026).** Las 15 actividades se hicieron con el PhantomX Pincher del KIT del laboratorio. El paquete quedó adaptado a sus medidas, a la convención q = 0 → brazo recto y a los sentidos de giro verificados en el robot (ver secciones 3 y 4). Cada actividad muestra primero los resultados del robot real; los de la versión de referencia (modelo de servo y RViz) quedan al final de cada sección.
 
-> **Estado del trabajo.** Todo el software está implementado y se ejecutó completo de dos maneras: sin ROS, con un modelo de servo (`--offline`, carpeta `resultados/offline`), y con ROS 2 Lyrical + RViz en WSL usando el controlador del curso en modo `use_hardware:=false` (carpeta `resultados/rviz`, capturas en `evidencias/rviz`). Las gráficas de desempeño del README salen del modelo de servo porque este incluye retardo y error de cero; en RViz la posición "medida" es la que publica el controlador sin hardware. Cada figura indica su origen en la esquina. Las mediciones que solo pueden hacerse con el robot físico (actividades 1, 2, 5 y 6, el error real de seguimiento y los videos) están marcadas con 🔧. Para tomarlas se ejecutan los mismos comandos contra el robot, y las gráficas se regeneran solas en `resultados/robot/`.
+> **Estado del trabajo.** Todo el software está implementado y se ejecutó completo de dos maneras: sin ROS, con un modelo de servo (`--offline`, carpeta `resultados/offline`), y con ROS 2 Lyrical + RViz en WSL usando el controlador del curso en modo `use_hardware:=false` (carpeta `resultados/rviz`, capturas en `evidencias/rviz`). Las gráficas de desempeño del README salen del modelo de servo porque este incluye retardo y error de cero; en RViz la posición "medida" es la que publica el controlador sin hardware. Cada figura indica su origen en la esquina. Los resultados del robot real están en `resultados/robot/` y las evidencias (salidas de los programas y videos) en `evidencias/robot/`.
 
 ## Contenido
 
@@ -158,17 +158,19 @@ Observaciones: si la fuente de 12 V está apagada al lanzar, el controlador del 
 
 ### Actividad 2 - Identificación de motores ✅
 
-Cada articulación se movió +20° desde la postura recta, una a la vez (`Act2.mp4`, webcam + RViz).
+Cada articulación se movió +20° desde la postura recta, una a la vez, comparando el robot real con RViz ([`evidencias/robot/Act2.mp4`](evidencias/robot/Act2.mp4)).
 
-| Articulación | ID | Signo en el controlador | Medido [°] | Giro del robot real (+20°) | ¿Coincide con RViz? |
+| Articulación | ID | Signo en el controlador | Medido [°] | Movimiento del robot real (+20°) | ¿Coincide con RViz? |
 |---|---|---|---|---|---|
-| Base (`waist`) | 1 | +1 | +19.1 | antihorario visto desde arriba | Sí |
-| Hombro (`shoulder`) | 2 | −1 | +21.1 | se inclina hacia adelante | Sí |
-| Codo (`elbow`) | 3 | −1 | +21.1 | se inclina hacia adelante | Sí |
-| Muñeca (`wrist`) | 4 | −1 | +20.5 | se inclina hacia adelante | Sí |
-| Pinza (`gripper`) | 5 | +1 | +19.9 | cierra (ver nota) | Sí |
+| Base (`waist`) | 1 | +1 | +19.4 | gira antihorario visto desde arriba (hacia la caneca roja) | Sí |
+| Hombro (`shoulder`) | 2 | +1 | +20.5 | se inclina hacia adelante (hacia la zona blanca y el poste) | Sí |
+| Codo (`elbow`) | 3 | +1 | +20.2 | se inclina hacia adelante | Sí |
+| Muñeca (`wrist`) | 4 | +1 | +19.6 | se inclina hacia adelante | Sí |
+| Pinza (`gripper`) | 5 | +1 | +19.6 | se mueve hacia el otro lado de la biela (ver nota) | Sí |
 
-Nota de la pinza: su mecanismo es de biela. Cierra en −100° (13 mm entre dedos), abre al máximo en −15.2° (35 mm) y pasado ese ángulo **vuelve a cerrar** (no se tranca). Por eso +20° desde 0 la cierra.
+**Corrección de signos.** El controlador del curso trae `joint_signs = [1, −1, −1, −1, 1]` y su launch (`pincher_system.launch.py`) no carga `config/ax12a.yaml`, así que esos signos por defecto eran los que se usaban siempre. Con este robot, el hombro, el codo y la muñeca quedaban al revés que en RViz: con el hombro en +30° el modelo se inclinaba hacia el poste y el robot real hacia el lado contrario, y al girar la base el robot real terminaba en la caneca amarilla cuando RViz iba a la roja. Se verificó con una prueba de referencias fijas (hombro, codo y muñeca a +30° y base a +90°) y se corrigió pasando `joint_signs = [1, 1, 1, 1, 1]` desde el launch. Las actividades se repitieron después de la corrección.
+
+Nota de la pinza: su mecanismo es de biela. Cierra en −100° (13 mm entre dedos), abre al máximo en −15.2° (35 mm) y pasado ese ángulo **vuelve a cerrar** (no se tranca). Por eso desde 0° la pinza se mueve en el lado de la biela que no usan los programas: todos trabajan entre −100° (cerrada) y −15° (abierta).
 
 ---
 
@@ -215,7 +217,7 @@ El modelo de RViz (`src/pincher_description/urdf/robot.xacro`) se genera con [`s
 | Muñeca | 60, −60, 30 |
 | Pinza | −30 (abierta), −90 (cerrada), −50 |
 
-**Robot real (16/12/2026).** `articular --demo` se ejecutó con el robot del KIT y RViz abierto: las cinco articulaciones recorrieron sus tres posiciones y volvieron a HOME (brazo recto) sin rechazos ni pérdidas de comunicación que afectaran el movimiento. Video: [`evidencias/robot/Act4.mp4`](evidencias/robot/Act4.mp4). Salida del programa: [`evidencias/robot/act04_individual.txt`](evidencias/robot/act04_individual.txt).
+**Robot real (16/12/2026).** `articular --demo` se ejecutó con el robot del KIT y RViz abierto, ya con los signos corregidos: las cinco articulaciones recorrieron sus tres posiciones, en el mismo sentido que el modelo, y volvieron a HOME (brazo recto) sin rechazos. Video: [`evidencias/robot/Act4.mp4`](evidencias/robot/Act4.mp4). Salida del programa: [`evidencias/robot/act04_individual.txt`](evidencias/robot/act04_individual.txt).
 
 La pinza se mueve entre −30° y −90° porque su mecanismo de biela abre al máximo en −15.2° y, pasado ese ángulo, vuelve a cerrar (Actividad 2).
 
@@ -276,11 +278,11 @@ Con la corrección aplicada ($q_{enviado} = q_{deseado} + \bar e_q$):
 
 ![Calibración - robot real](resultados/robot/act05_calibracion/act05_calibracion.png)
 
-**Análisis.** Todos los errores están por debajo de 1.5°, que equivale a unos 5 pasos del AX-12A (0.29° por paso). La corrección de cero funciona donde el error es casi constante: en la base el error promedio baja de 0.45° a 0.15°, y en la pinza de 0.41° a 0.28°. En el hombro y el codo, en cambio, el error cambia de signo con la posición: con ángulos positivos el servo queda más allá de lo pedido y con negativos también, siempre alejándose de la vertical. Ese patrón no es un error de cero sino el efecto de la gravedad sobre el brazo combinado con el margen de cumplimiento (*compliance*) del AX-12A, que deja de corregir cuando el error es pequeño. Un desplazamiento constante no puede compensarlo, por eso el error de esas dos articulaciones no mejora (y en el codo empeora un poco, porque su desplazamiento promedio de −0.47° sale de mezclar errores de los dos signos). Para reducirlo habría que bajar el margen de cumplimiento o subir la pendiente del servo, o compensar la gravedad según la postura. La corrección quedó guardada en `config/calibracion.yaml` y todos los programas la aplican.
+**Análisis.** Todos los errores están por debajo de 1.5°, que equivale a unos 5 pasos del AX-12A (0.29° por paso). La corrección de cero funciona donde el error es casi constante: en la base el error promedio baja de 0.45° a 0.15°, y en la pinza de 0.41° a 0.28°. En el hombro y el codo, en cambio, el error cambia de signo con la posición: con ángulos positivos el servo queda más allá de lo pedido y con negativos también, siempre alejándose de la vertical. Ese patrón no es un error de cero sino el efecto de la gravedad sobre el brazo combinado con el margen de cumplimiento (*compliance*) del AX-12A, que deja de corregir cuando el error es pequeño. Un desplazamiento constante no puede compensarlo, por eso el error de esas dos articulaciones no mejora (y en el codo empeora un poco, porque su desplazamiento promedio de −0.47° sale de mezclar errores de los dos signos). Para reducirlo habría que bajar el margen de cumplimiento o subir la pendiente del servo, o compensar la gravedad según la postura. La corrección quedó guardada en `config/calibracion.yaml` y todos los programas la aplican. La calibración se midió antes de corregir los signos (Actividad 2); como el error está en el espacio articular, al cambiar el signo de hombro, codo y muñeca solo cambia el signo de su desplazamiento de cero: `offsets_cero = [0.381, 0.098, 0.466, 0.176, 0.411]`.
 
 <details><summary>Resultado de referencia con el modelo de servo (antes de tener el robot)</summary>
 
-Resultado de referencia con el modelo de servo. El modelo incluye un error de cero sintético de [0.9, −1.4, 1.1, −0.6, 0.5]° para comprobar que el método lo detecta y lo corrige. 🔧 Los valores reales salen de correr el mismo comando con el robot.
+Resultado de referencia con el modelo de servo. El modelo incluye un error de cero sintético de [0.9, −1.4, 1.1, −0.6, 0.5]° para comprobar que el método lo detecta y lo corrige.
 
 | Articulación | Error máx. [°] | Error prom. |e| [°] | Desplazamiento de cero [°] |
 |---|---|---|---|
@@ -336,19 +338,21 @@ Mientras no se mide en el robot, el sistema usa límites provisionales conservad
 
 *Límites provisionales* (usados hasta la Actividad 5).
 
-**Límites medidos en el robot real (16/12/2026)** con `ros2 run px100_lab5 limites`. Cada articulación se llevó, desde HOME y con las demás quietas, en pasos de 5° y luego de 1°, hasta el último ángulo sin choques, sin tensar cables y sin que el servo se esforzara. Se usó un margen de 10°. El resultado quedó en `config/limites.yaml` y todos los programas lo aplican:
+**Límites medidos en el robot real (16/12/2026)** con `ros2 run px100_lab5 limites`, después de corregir los signos (Actividad 2). Cada articulación se llevó, desde HOME y con las demás quietas, en pasos de 5° y luego de 1°, hasta el último ángulo sin choques, sin tensar cables y sin que el servo se esforzara. Se usó un margen de 10°. El resultado quedó en `config/limites.yaml` y todos los programas lo aplican:
 
-| Articulación | Extremos libres medidos [°] | Límite inferior [°] | Límite superior [°] | Observación |
-|---|---|---|---|---|
-| Base | −150 / 150 | −140 | 140 | el servo no permite más de ±150° |
-| Hombro | −41 / 82 | −31 | 72 | desde 80° hacia adelante el servo ya no alcanzaba la referencia (error de 4-5°) por el peso del brazo |
-| Codo | −140 / 125 | −130 | 115 | — |
-| Muñeca | −105 / 105 | −95 | 95 | a −90° el servo quedó a 4° de la referencia |
-| Pinza | 0 / 140 (y −100 en el otro lado, Act. 2) | −100 | 130 | ver nota |
+| Articulación | Extremos libres medidos [°] | Límite inferior [°] | Límite superior [°] |
+|---|---|---|---|
+| Base | −150 / 150 | −140 | 140 |
+| Hombro | −80 / 40 | −70 | 30 |
+| Codo | −120 / 150 | −110 | 140 |
+| Muñeca | −100 / 110 | −90 | 100 |
+| Pinza | 0 / 140 (y −100 en el otro lado, Act. 2) | −100 | 130 |
+
+El hombro es la articulación más limitada hacia adelante (+30°). Cerca de los extremos del codo (140°) y de la muñeca (90°) el servo quedó a 4-6° de la referencia, una señal de que ya estaba cargado. Esto reduce el espacio de trabajo cerca de la mesa, y por eso los puntos de la Actividad 12 y las figuras de la Actividad 14 se ubicaron más altos que en la versión de referencia.
 
 La pinza tiene dos lados de cierre porque su biela pasa por el punto de apertura máxima (−15.2°) y vuelve a cerrar. Todos los programas usan el lado negativo, entre −100° (cerrada, 13 mm) y −15° (abierta, 35 mm). Por eso el límite inferior se dejó en −100° sin margen, para poder agarrar objetos con la pinza cerrada, y el superior es el tope medido al otro lado (140°) menos el margen. Salida completa de la exploración: [`evidencias/robot/act06_limites.txt`](evidencias/robot/act06_limites.txt).
 
-Con estos límites, la configuración 5 de la Actividad 7 (hombro −35°) queda fuera de rango y el programa la ajusta a −31°.
+Con estos límites, la configuración 3 de la Actividad 7 (hombro 35°) queda fuera de rango y el programa la ajusta a 30°.
 
 ---
 
@@ -356,15 +360,15 @@ Con estos límites, la configuración 5 de la Actividad 7 (hombro −35°) queda
 
 **Simultáneo.** Las cinco articulaciones parten y llegan al mismo tiempo con un perfil quíntico, cuya duración la fija la articulación que más se desplaza (60 °/s de velocidad media máxima). Antes de mover se revisan las cinco configuraciones del enunciado. Con la geometría y los límites provisionales las cinco son seguras: la más exigente es la 4, `[85, −20, 55, 25, 0]`, que deja el TCP a 34 mm de la mesa. Si alguna configuración resulta insegura para el robot asignado, el programa la ajusta (recorte a los límites y retroceso del hombro hasta despejar la mesa) e imprime la justificación.
 
-**Robot real (16/12/2026).** Video de las dos actividades: [`evidencias/robot/Act7y8.mp4`](evidencias/robot/Act7y8.mp4). Con los límites medidos en la Actividad 6, la configuración 5 (hombro −35°) quedó fuera de rango y el programa la ejecutó con el hombro en −31°, el límite inferior seguro. Las otras cuatro se ejecutaron tal como las pide el enunciado. Posiciones del TCP con la geometría medida (q = 0 es el brazo recto):
+**Robot real (16/12/2026).** Video de las dos actividades: [`evidencias/robot/Act7y8.mp4`](evidencias/robot/Act7y8.mp4). Con los límites medidos en la Actividad 6, la configuración 3 (hombro 35°) quedó fuera de rango y el programa la ejecutó con el hombro en 30°, el límite superior seguro. Las otras cuatro se ejecutaron tal como las pide el enunciado. Posiciones del TCP con la geometría medida (q = 0 es el brazo recto):
 
 | Configuración | q [°] | TCP x, y, z [mm] |
 |---|---|---|
 | 1 | 0, 0, 0, 0, 0 | 0.0, 0.0, 427.2 |
 | 2 | 25, 25, 20, −20, 0 | 142.4, 66.4, 377.9 |
-| 3 | −35, 35, −30, 30, 0 | 99.0, −69.3, 391.6 |
+| 3 (ajustada) | −35, 30, −30, 30, 0 | 79.7, −55.8, 401.1 |
 | 4 | 85, −20, 55, 25, 0 | 8.8, 100.8, 357.4 |
-| 5 (ajustada) | 80, −31, 55, −45, 0 | −7.5, −42.5, 397.0 |
+| 5 | 80, −35, 55, −45, 0 | −10.8, −61.0, 393.3 |
 
 ![Actividad 7 - robot real](resultados/robot/act07_simultaneo/act07_simultaneo.png)
 
@@ -372,12 +376,12 @@ Comparación de la Actividad 8 en el robot real, de HOME a la configuración 2 (
 
 | Modo | Tiempo [s] | Recorrido TCP [mm] | Distancia directa [mm] | Jerk RMS [°/s³] |
 |---|---|---|---|---|
-| simultáneo | 1.91 | 183 | 164 | 399 |
-| secuencial | 4.81 | 300 | 180 | 239 |
+| simultáneo | 1.78 | 170 | 160 | 370 |
+| secuencial | 4.65 | 261 | 176 | 239 |
 
 ![Trayectoria del TCP - robot real](resultados/robot/act08_secuencial/act08_trayectoria_tcp.png)
 
-Con el robot real se mantiene la conclusión del modelo: el secuencial tarda unas 2.5 veces más y el TCP recorre 1.6 veces más distancia, mientras que el simultáneo va casi en línea recta. Los tiempos reales son mayores que los planificados (1.0 s y 4.0 s) porque el AX-12A llega a cada referencia con retraso. En HOME el TCP está sobre el eje de la base, así que el primer movimiento del secuencial (solo la base) casi no lo desplaza. Las trayectorias medidas tienen quiebres porque los servos se leen a 20 Hz y algunas lecturas se pierden.
+Con el robot real se mantiene la conclusión del modelo: el secuencial tarda unas 2.6 veces más y el TCP recorre 1.5 veces más distancia, mientras que el simultáneo va casi en línea recta. Los tiempos reales son mayores que los planificados (1.0 s y 4.0 s) porque el AX-12A llega a cada referencia con retraso. En HOME el TCP está sobre el eje de la base, así que el primer movimiento del secuencial (solo la base) casi no lo desplaza. Las trayectorias medidas tienen quiebres porque los servos se leen a 20 Hz y algunas lecturas se pierden.
 
 Versión de referencia (modelo de servo, geometría PX100). Las cinco configuraciones en RViz:
 
@@ -404,13 +408,27 @@ La comparación muestra lo siguiente:
 
 ---
 
-## 9. Actividad 9 - Interpolación de trayectorias
+## 9. Actividad 9 - Interpolación de trayectorias ✅
 
 Movimiento entre A = [−75, −25, 45, 35, −20]° y B = [75, 20, −35, 50, 25]° en 4 s con los tres métodos:
 
 - **Lineal:** $q(t)=q_0+(q_f-q_0)\,t/T$. Velocidad constante, con saltos al arrancar y frenar, lo que equivale a aceleración impulsiva.
 - **Cúbica:** $q(t)=a_0+a_1t+a_2t^2+a_3t^3$ con $\dot q(0)=\dot q(T)=0$. Velocidad continua, pero la aceleración salta en los extremos.
 - **Quíntica:** $q(t)=q_0+\Delta q\,(10s^3-15s^4+6s^5)$, $s=t/T$, con velocidad y aceleración nulas en los extremos. Es la más suave y la que usan todos los programas.
+
+**Robot real (16/12/2026):**
+
+| Método | Vel. máx Base [°/s] | Acel. máx Base [°/s²] | Error máx. seguimiento Base [°] |
+|---|---|---|---|
+| lineal | 37.5 | impulso | 26.66 |
+| cubica | 56.2 | 56.2 | 39.95 |
+| quintica | 70.3 | 54.1 | 50.43 |
+
+![Interpolación base - robot real](resultados/robot/act09_interpolacion/act09_waist.png)
+
+En el robot real el error de seguimiento es mucho mayor que en el modelo y crece con la velocidad pico de cada método. El controlador del curso configura los AX-12A con `moving_speed = 100`, unos 67 °/s, así que cuando la referencia se mueve más rápido el servo no la alcanza y se va quedando atrás; la base, además, mueve todo el brazo. La cúbica y la quíntica, que tienen mayor velocidad pico para el mismo tiempo, son las que más se atrasan, aunque llegan al mismo punto final sin los golpes de la lineal. Las gráficas de las demás articulaciones están en [`resultados/robot/act09_interpolacion`](resultados/robot/act09_interpolacion).
+
+Versión de referencia (modelo de servo):
 
 | Método | Vel. máx Base [°/s] | Acel. máx Base [°/s²] | Error máx. seguimiento Base [°] |
 |---|---|---|---|
@@ -424,9 +442,24 @@ Las gráficas de las demás articulaciones están en [`resultados/offline/act09_
 
 ---
 
-## 10. Actividad 10 - Trayectoria sinusoidal
+## 10. Actividad 10 - Trayectoria sinusoidal ✅
 
 $q(t) = q_0 + A\sin(2\pi f t)$ en el **codo**, con $q_0 = 20°$, $A \in \{10°, 25°\}$ y $f \in \{0.2, 0.5\}$ Hz, durante 3 periodos (mínimo 6 s). Antes de mover se verifica que $q_0 \pm A$ esté dentro de los límites, que el brazo no toque la mesa y que la velocidad pico $2\pi f A$ no supere 100 °/s.
+
+**Robot real (16/12/2026):**
+
+| A [°] | f [Hz] | Vel. pico [°/s] | Error máx. [°] | RMSE [°] | Retardo [ms] |
+|---|---|---|---|---|---|
+| 10 | 0.2 | 12.6 | 8.99 | 5.23 | 600 |
+| 10 | 0.5 | 31.4 | 18.00 | 10.84 | 567 |
+| 25 | 0.2 | 31.4 | 21.46 | 12.83 | 567 |
+| 25 | 0.5 | 78.5 | 44.19 | 28.32 | 633 |
+
+![Sinusoide - robot real](resultados/robot/act10_sinusoidal/act10_sinusoidal.png)
+
+En el robot el retardo es de unos 600 ms, casi diez veces el del modelo, y es parecido en las cuatro pruebas. Con ese retardo, el error crece con la velocidad pico $2\pi fA$, como predice el modelo: las dos pruebas con 31.4 °/s dan errores parecidos (18 y 21°) y la de 78.5 °/s, que además supera la velocidad configurada en el servo (unos 67 °/s), llega a 44°. Las causas más probables del retardo son la velocidad limitada del servo, la lectura de posición a 20 Hz con algunos paquetes perdidos y la comunicación USB → WSL (usbipd) → controlador.
+
+Versión de referencia (modelo de servo):
 
 | A [°] | f [Hz] | Vel. pico [°/s] | Error máx. [°] | RMSE [°] | Retardo [ms] |
 |---|---|---|---|---|---|
@@ -437,36 +470,48 @@ $q(t) = q_0 + A\sin(2\pi f t)$ en el **codo**, con $q_0 = 20°$, $A \in \{10°, 
 
 ![Sinusoide](resultados/offline/act10_sinusoidal/act10_sinusoidal.png)
 
-El error se debe sobre todo al retardo de seguimiento: la medida va atrasada respecto a la referencia. Por eso crece con la velocidad pico $2\pi fA$, y las pruebas (10°, 0.5 Hz) y (25°, 0.2 Hz), que tienen la misma velocidad pico, dan errores parecidos. 🔧 El retardo y el error reales dependen de la velocidad del perfil del AX-12A y de la carga.
+El error se debe sobre todo al retardo de seguimiento: la medida va atrasada respecto a la referencia. Por eso crece con la velocidad pico $2\pi fA$, y las pruebas (10°, 0.5 Hz) y (25°, 0.2 Hz), que tienen la misma velocidad pico, dan errores parecidos.
 
 ---
 
-## 11. Actividad 11 - Cinemática directa
+## 11. Actividad 11 - Cinemática directa ✅
 
 ### Parámetros Denavit–Hartenberg (convención estándar)
 
-El hombro y el codo no están alineados verticalmente: el codo está 31.5 mm adelante. Por eso el eslabón 2 se modela con su longitud efectiva $L_a$ y un desfase angular $\beta$:
-
-$$L_a=\sqrt{L_2^2+L_m^2}=105.80\ \text{mm},\qquad \beta=\operatorname{atan2}(L_2,L_m)=72.68^\circ$$
+Con las medidas de la Actividad 3, el codo queda exactamente sobre el hombro ($L_m = 0$), así que el eslabón 2 mide $L_2$ y no hace falta desfase horizontal. Con q = 0 el brazo está recto hacia arriba, lo que en DH se traduce en un desfase de −90° en la articulación 2:
 
 | i | θᵢ | dᵢ [mm] | aᵢ [mm] | αᵢ |
 |---|---|---|---|---|
-| 1 | q₁ | 89.45 | 0 | −90° |
-| 2 | q₂ − β | 0 | 105.80 | 0° |
-| 3 | q₃ + β | 0 | 101.00 | 0° |
-| 4 | q₄ | 0 | 119.00 | 0° |
+| 1 | q₁ | 126.70 | 0 | −90° |
+| 2 | q₂ − 90° | 0 | 106.00 | 0° |
+| 3 | q₃ | 0 | 106.00 | 0° |
+| 4 | q₄ | 0 | 88.50 | 0° |
+
+d₁ = 126.7 mm es la altura del eje del hombro sobre la placa del KIT (47.2 mm de pedestal + 79.5 mm), y a₄ = 88.5 mm llega hasta el centro de los dedos (TCP).
 
 $$^{i-1}T_i=\begin{bmatrix}\cos\theta_i&-\sin\theta_i\cos\alpha_i&\sin\theta_i\sin\alpha_i&a_i\cos\theta_i\\ \sin\theta_i&\cos\theta_i\cos\alpha_i&-\cos\theta_i\sin\alpha_i&a_i\sin\theta_i\\0&\sin\alpha_i&\cos\alpha_i&d_i\\0&0&0&1\end{bmatrix},\qquad {}^0T_{TCP}={}^0T_1\,{}^1T_2\,{}^2T_3\,{}^3T_4\,R_x(90^\circ)$$
 
-La rotación fija final hace que el marco del TCP coincida con el de la base cuando q = 0: x en la dirección de la pinza y z hacia arriba. Así los ángulos se leen directamente en RViz, con roll = 0, pitch = q₂ + q₃ + q₄ (positivo hacia abajo) y yaw = q₁. Desarrollando el producto se obtiene la forma cerrada:
+La rotación fija final deja el marco del TCP con x en la dirección de la pinza, y paralelo a los ejes de las articulaciones, de modo que roll = 0, pitch = q₂ + q₃ + q₄ − 90° (con q = 0 la pinza apunta hacia arriba, pitch = −90°) y yaw = q₁. Desarrollando el producto:
 
-$$r = L_m\cos q_2 + L_2\sin q_2 + L_3\cos(q_2+q_3) + L_4\cos(q_2+q_3+q_4)$$
-$$z = d_1 - L_m\sin q_2 + L_2\cos q_2 - L_3\sin(q_2+q_3) - L_4\sin(q_2+q_3+q_4)$$
+$$r = L_2\sin q_2 + L_3\sin(q_2+q_3) + L_4\sin(q_2+q_3+q_4)$$
+$$z = d_1 + L_2\cos q_2 + L_3\cos(q_2+q_3) + L_4\cos(q_2+q_3+q_4)$$
 $$x = r\cos q_1,\qquad y = r\sin q_1$$
 
-![Marcos DH](docs/figuras/marcos_dh.png)
+El DH se validó contra el URDF del KIT ajustado a las medidas (la TF `world → tcp` que publica `robot_state_publisher` y dibuja RViz): coincide con error 0.00 mm en 300 configuraciones aleatorias.
 
-El DH se validó contra una cadena de transformaciones copiada junta a junta del `robot.xacro`, que es lo mismo que hace `robot_state_publisher` para RViz. En 2000 configuraciones aleatorias la diferencia máxima fue de 1.4·10⁻¹⁶ m (prueba `test_dh_coincide_con_urdf`). En el launch se publica el marco `tcp` (link4 + 119 mm + Rx 90°), y `cinematica_directa --actividad7` mueve el modelo de RViz a cada configuración de la actividad 7 y compara el DH con la transformación `world → tcp` que calcula `robot_state_publisher`, que es la misma que dibuja RViz:
+**Robot real (16/12/2026).** `cinematica_directa --actividad7` lleva el robot a las cinco configuraciones de la Actividad 7 y compara la posición calculada con el DH con la TF de RViz, que se calcula con la posición medida por los servos:
+
+| # | q1..q4 [°] | x | y | z | roll | pitch | yaw | x TF de RViz | y TF de RViz | z TF de RViz | pitch TF de RViz | dif. modelo [mm] | dif. deseado [mm] |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0 0 0 0 | 0.0 | 0.0 | 427.2 | 0.0 | −90.0 | 0.0 | 1.0 | 0.0 | 427.2 | −89.7 | 0.000 | 1.00 |
+| 2 | 25 25 20 −20 | 142.4 | 66.4 | 377.9 | 0.0 | −65.0 | 25.0 | 149.3 | 68.4 | 373.2 | −63.0 | 0.000 | 8.58 |
+| 3 | −35 30 −30 30 | 79.7 | −55.8 | 401.1 | 0.0 | −60.0 | −35.0 | 85.7 | −59.1 | 399.0 | −58.6 | 0.000 | 7.18 |
+| 4 | 85 −20 55 25 | 8.8 | 100.8 | 357.4 | 0.0 | −30.0 | 85.0 | 9.7 | 105.1 | 354.2 | −28.4 | 0.000 | 5.43 |
+| 5 | 80 −35 55 −45 | −10.8 | −61.0 | 393.3 | 180.0 | −65.0 | −100.0 | −11.0 | −64.5 | 392.3 | −64.5 | 0.000 | 3.64 |
+
+La **dif. modelo** (DH evaluado en la posición medida frente a la TF de RViz) es 0.000 mm en las cinco: el DH es el mismo modelo que muestra RViz. La **dif. deseado** (posición pedida frente a la que alcanzó el robot) es de 1 a 8.6 mm, porque los servos quedan 1-2° lejos de la referencia (Actividad 5) y en la punta del brazo eso se amplifica por la distancia de unos 300 mm. En la configuración 5, (roll, pitch, yaw) = (180°, −65°, −100°) es la misma orientación que (0°, −115°, 80°), que es la que da la fórmula pitch = q₂ + q₃ + q₄ − 90°: el extractor de ángulos limita el pitch a ±90° y por eso la expresa de la otra forma. Salida completa: [`evidencias/robot/act11_cinematica_directa.txt`](evidencias/robot/act11_cinematica_directa.txt).
+
+<details><summary>Versión de referencia (geometría PX100, en RViz)</summary>
 
 | # | q1..q4 [°] | x | y | z | roll | pitch | yaw | x TF de RViz | y TF de RViz | z TF de RViz | pitch TF de RViz | dif. modelo [mm] | dif. deseado [mm] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -482,11 +527,14 @@ La columna **dif. modelo** (DH evaluado en la posición publicada en `/joint_sta
 |---|---|---|---|
 | ![](evidencias/rviz/act11_config2.png) | ![](evidencias/rviz/act11_config3.png) | ![](evidencias/rviz/act11_config4.png) | ![](evidencias/rviz/act11_config5.png) |
 
+
+</details>
+
 `ros2 run px100_lab5 cinematica_directa q1 q2 q3 q4` imprime la tabla DH, x, y, z, roll, pitch, yaw y la matriz homogénea de cualquier configuración.
 
 ---
 
-## 12. Actividad 12 - Cinemática inversa
+## 12. Actividad 12 - Cinemática inversa ✅
 
 Entrada: $(x, y, z, \theta)$, donde θ es el ángulo de la pinza respecto a la horizontal, positivo hacia abajo y medido hacia afuera del eje de la base (θ = 90° apunta a la mesa).
 
@@ -496,11 +544,27 @@ Entrada: $(x, y, z, \theta)$, donde θ es el ángulo de la pinza respecto a la h
 4. $\gamma_1=\operatorname{atan2}(v,u)-\operatorname{atan2}(L_3\sin\delta,\ L_a+L_3\cos\delta)$, y luego $q_2=\beta-\gamma_1$, $q_3=-(\gamma_1+\delta)-q_2$, $q_4=\theta-q_2-q_3$.
 5. Cada solución se clasifica como **codo arriba** o **codo abajo** según si el codo queda sobre o bajo la recta hombro–muñeca. Se descartan las que violan límites o chocan con la mesa o la base, y se ejecuta la válida **más cercana** a la configuración actual (distancia euclidiana en el espacio articular).
 
-Hay hasta cuatro soluciones (2 bases × 2 codos). La función se verificó con 1000 configuraciones aleatorias: siempre recupera la configuración original entre sus soluciones (`test_ik_ida_y_vuelta`).
+Con la geometría medida, $L_m = 0$, así que $L_a = L_2 = 106$ mm y $\beta = 90^\circ$. Hay hasta cuatro soluciones (2 bases × 2 codos). La función se verificó con 1000 configuraciones aleatorias: siempre recupera la configuración original entre sus soluciones (`test_ik_ida_y_vuelta`).
 
 ![Espacio de trabajo](docs/figuras/espacio_trabajo.png)
 
-Pruebas (`cinematica_inversa --pruebas`) ejecutadas en ROS 2 + RViz. El error es la distancia entre el TCP pedido y el que resulta de la posición publicada en `/joint_states`:
+**Robot real (16/12/2026).** Los puntos de prueba se adaptaron al espacio de trabajo y a los límites medidos de este robot (los de la versión PX100 quedaban fuera de límites). El error es la distancia entre el TCP pedido y el que resulta de la posición medida por los servos:
+
+| # | Descripción | x, y, z [mm] | θ [°] | Soluciones | Válidas | q elegida [°] | Resultado | Error TCP [mm] |
+|---|---|---|---|---|---|---|---|---|
+| 1 | al frente, pinza horizontal | 180, 0, 200 | 0 | 4 | 1 | 0.0 −5.1 112.9 −17.7 | base frente, codo arriba | 8.0 |
+| 2 | izquierda, pinza a 45° | 150, 90, 120 | 45 | 4 | 1 | 31.0 9.8 107.4 17.7 | base frente, codo arriba | 9.2 |
+| 3 | derecha, cerca de la mesa | 130, −100, 60 | 60 | 4 | 1 | −37.6 29.8 110.9 9.3 | base frente, codo arriba | 5.8 |
+| 4 | lateral, base a 90° | 0, 150, 200 | 20 | 4 | 2 | 90.0 −21.6 108.9 22.7 | base frente, codo arriba | 11.3 |
+| 5 | pinza vertical hacia la mesa | 130, 30, 80 | 90 | 4 | 1 | 13.0 23.9 97.5 58.7 | base frente, codo arriba | 4.5 |
+| 6 | alto, pinza apuntando arriba | 80, 0, 340 | −45 | 4 | 1 | 0.0 −37.7 88.6 −5.9 | base frente, codo arriba | 10.5 |
+| 7 | codo arriba y codo abajo válidos | 100, 0, 350 | −15 | 4 | 2 | 0.0 −14.5 37.2 52.3 | base frente, codo arriba | 6.1 |
+| 8 | fuera del alcance (no alcanzable) | 380, 0, 100 | 0 | 0 | 0 | — | NO ALCANZABLE | — |
+| 9 | detrás del robot | −170, 0, 120 | 0 | 4 | 0 | — | ALCANZABLE GEOMÉTRICAMENTE, pero todas las soluciones violan límites. | — |
+
+Los siete puntos alcanzables se resolvieron y ejecutaron; en los puntos 4 y 7 hay dos soluciones válidas y se eligió la más cercana a la configuración actual. El punto 8 está fuera del alcance máximo del TCP (300.5 mm) y el 9 exige girar la base 180°, fuera de ±140°, así que se informan sin mover el robot. El error de 4.5 a 11.3 mm se debe a que los servos quedan 1-2° lejos de la referencia (Actividad 5), sobre todo el hombro y el codo, que cargan el peso del brazo; en el modelo, con la misma IK, el error era menor a 1 mm. Salida completa: [`evidencias/robot/act12_cinematica_inversa.txt`](evidencias/robot/act12_cinematica_inversa.txt).
+
+Versión de referencia (geometría PX100, en ROS 2 + RViz):
 
 | # | Descripción | x, y, z [mm] | θ [°] | Soluciones | Válidas | q elegida [°] | Resultado | Error TCP [mm] |
 |---|---|---|---|---|---|---|---|---|
@@ -524,7 +588,7 @@ Detalle completo de soluciones por punto en `resultados/*/act12_cinematica_inver
 
 ---
 
-## 13. Actividad 13 - Enseñanza y repetición de poses
+## 13. Actividad 13 - Enseñanza y repetición de poses ✅
 
 `ensenanza` es un modo de enseñanza con teclado:
 
@@ -555,20 +619,56 @@ poses:
 ...
 ```
 
-La reproducción une las poses con tramos quínticos y valida antes de empezar que ninguna transición supere la velocidad permitida. Si la supera, pide un tiempo de transición mayor. `--demo` enseña 8 poses, las reproduce con transiciones de 2.0 s y 1.4 s, y luego una vez más, detenida a los 5 s (a los 5 s el robot se queda quieto donde estaba):
+La reproducción une las poses con tramos quínticos y valida antes de empezar que ninguna transición supere la velocidad permitida. Si la supera, pide un tiempo de transición mayor. `--demo` enseña 8 poses, las reproduce con transiciones de 2.5 s y 2.0 s, y luego una vez más, detenida a los 5 s (a los 5 s el robot se queda quieto donde estaba). Con el robot del KIT las transiciones se alargaron (antes 2.0 y 1.4 s) porque los cambios de 110° del codo superaban la velocidad permitida.
+
+**Robot real (16/12/2026).** Video: [`evidencias/robot/Act13y14.mp4`](evidencias/robot/Act13y14.mp4). Poses enseñadas ([`resultados/robot/act13_ensenanza/poses_demo.yaml`](resultados/robot/act13_ensenanza/poses_demo.yaml)):
+
+| # | Pose | Base | Hombro | Codo | Muñeca | Pinza |
+|---|---|---|---|---|---|---|
+| 1 | reposo | 0 | 0 | 0 | 0 | 0 |
+| 2 | mirar_izquierda | 60 | −10 | 110 | 10 | −57.6 |
+| 3 | recoger_izq | 60 | 5 | 110 | 40 | −27.6 |
+| 4 | cerrar_pinza | 60 | 5 | 110 | 40 | −77.6 |
+| 5 | levantar | 30 | −15 | 100 | −10 | −77.6 |
+| 6 | mirar_derecha | −50 | 0 | 115 | 20 | −77.6 |
+| 7 | soltar_der | −50 | 5 | 110 | 40 | −27.6 |
+| 8 | saludo | 0 | −30 | 50 | −20 | −32.6 |
+
+![Enseñanza - robot real](resultados/robot/act13_ensenanza/act13_ensenanza.png)
+
+Versión de referencia (modelo de servo):
 
 ![Enseñanza](resultados/offline/act13_ensenanza/act13_ensenanza.png)
 
 ---
 
-## 14. Actividad 14 - Trazado de figuras
+## 14. Actividad 14 - Trazado de figuras ✅
 
 El trazado es **virtual en RViz** (y con marcador si el docente aprueba el soporte). Así se define y se ejecuta cada figura:
 
-- **Definición.** La figura se define con puntos cartesianos en el plano z = 30 mm, centrada en (190, 0) mm, con 80 mm de lado o diámetro y la pinza inclinada θ = 60°. El círculo se aproxima con 72 segmentos y las iniciales "JC" se escriben con trazos.
+- **Definición.** La figura se define con puntos cartesianos en un plano horizontal, con 80 mm de lado o diámetro. Con el robot del KIT el plano está a z = 90 mm sobre la placa, centrado en (120, 0) mm, sobre la zona blanca, con la pinza inclinada θ = 75°: con el hombro limitado a +30° (Actividad 6) no se alcanzan puntos más bajos. En la versión de referencia era z = 30 mm, centro (190, 0) mm y θ = 60°. El círculo se aproxima con 72 segmentos y las iniciales "JC" se escriben con trazos.
 - **Muestreo.** Cada trazo se recorre a 25 mm/s con un perfil quíntico sobre la longitud de arco. Entre trazos la pinza sube 25 mm.
 - **Cinemática inversa.** Cada muestra (cada 33 ms) se resuelve con la cinemática inversa, eligiendo la solución más cercana a la anterior. Si hay un salto de más de 15° o un punto no alcanzable, se rechaza la figura antes de mover.
 - **Visualización.** En RViz el trazo deseado aparece en verde y el recorrido real del TCP en rojo (tópico `/lab5/trazo`).
+
+**Robot real (16/12/2026).** Video: [`evidencias/robot/Act13y14.mp4`](evidencias/robot/Act13y14.mp4) (después de la Actividad 13). El error de trazo compara cada punto pedido con la posición del TCP calculada con la posición medida por los servos:
+
+| Figura | Puntos | Duración [s] | Error medio [mm] | Error máximo [mm] |
+|---|---|---|---|---|
+| Cuadrado | 834 | 27.8 | 4.38 | 12.31 |
+| Triángulo | 654 | 21.8 | 4.07 | 8.05 |
+| Círculo | 680 | 22.7 | 4.44 | 9.19 |
+| Iniciales JC | 836 | 27.9 | 5.33 | 10.83 |
+
+| Cuadrado | Triángulo |
+|---|---|
+| ![](resultados/robot/act14_trazado/act14_cuadrado.png) | ![](resultados/robot/act14_trazado/act14_triangulo.png) |
+| **Círculo** | **Iniciales JC** |
+| ![](resultados/robot/act14_trazado/act14_circulo.png) | ![](resultados/robot/act14_trazado/act14_iniciales.png) |
+
+El error medio de 4 a 5 mm viene del retraso del servo y de su error de posición (Actividades 5 y 10); los máximos aparecen en las esquinas y en los cambios de trazo, donde el robot frena y arranca.
+
+Versión de referencia (modelo de servo):
 
 | Cuadrado | Triángulo |
 |---|---|
@@ -586,15 +686,24 @@ Trazos en RViz (verde: trayectoria deseada; rojo: recorrido del TCP), en el mome
 
 ---
 
-## 15. Actividad 15 - Coreografía robótica
+## 15. Actividad 15 - Coreografía robótica ✅
 
-La coreografía (`config/coreografia.yaml`) dura **62 s** sobre **"Dubidubidu" (Chipi Chipi Chapa Chapa) de Christell**, la opción 1 del enunciado, y tiene seis secciones: intro, estrofa 1, coro 1, estrofa 2, coro 2 y final. En los coros ("chipi chipi chapa chapa… dubi dubi daba daba") la pinza abre y cierra al ritmo y el brazo hace la "ola". Usa las cinco articulaciones: la base de −90° a 90°, la pinza de −40° a 40° y "ola", "picoteo" y reverencias con hombro, codo y muñeca. Empieza y termina en HOME, y se valida completa antes de moverse: límites, mesa, velocidad ≤ 110 °/s y duración ≥ 45 s.
+La coreografía (`config/coreografia.yaml`) dura **1:00** sobre **"Dubidubidu" (Chipi Chipi Chapa Chapa) de Christell**, la opción 1 del enunciado. Usa el primer minuto del video de la canción, dividido en cuatro secciones:
 
-**Sincronización.** Cada keyframe se ubica como fracción de una sección de la canción. Con `ros2 run px100_lab5 marcar_tiempos` se escucha la canción, se presiona Enter al empezar y espacio en cada cambio de sección (entrada de la voz, coro, puente, final). Los tiempos quedan escritos en el YAML y toda la coreografía se reacomoda a esos momentos identificables. Al ejecutar, `--audio cancion.mp3` reproduce la canción en el mismo instante en que arranca el robot (o se usa la cuenta regresiva para dar play manualmente).
+| Sección | Tiempo en el video | Qué hace el robot |
+|---|---|---|
+| Intro sin voz | 0:00 – 0:19 | se despierta, hace una reverencia y se incorpora |
+| Estrofa 1, parte 1 | 0:19 – 0:32 | mira a izquierda y derecha, abajo y arriba, al ritmo |
+| Estrofa 1, parte 2 | 0:32 – 0:45 | "picoteo" y mirada hacia arriba, como el gato del meme |
+| Coro ("chipi chipi chapa chapa… dubi dubi daba daba") | 0:45 – 1:00 | la pinza abre y cierra al ritmo, el brazo hace la "ola" y termina con un giro de la base |
 
-![Coreografía](resultados/offline/act15_coreografia/act15_coreografia.png)
+Usa las cinco articulaciones (base de −55° a 90°, hombro de −30° a 20°, codo de 0° a 115°, muñeca de −45° a 40° y pinza de −88° a 0°), empieza y termina en HOME, y se valida completa antes de moverse: límites, mesa, velocidad ≤ 110 °/s (pico de 83 °/s, en el codo) y duración ≥ 45 s.
 
-🔧 Pendiente: marcar los tiempos reales de las secciones con `marcar_tiempos` (los actuales son una estimación) y grabar el video.
+**Sincronización.** Cada keyframe se ubica como fracción de una sección de la canción, así que basta con cambiar los tiempos de inicio de las secciones para reacomodar toda la coreografía. Se pueden marcar con `ros2 run px100_lab5 marcar_tiempos` (Enter al empezar la canción y espacio en cada cambio de sección), o escribirlos en el YAML, como se hizo aquí con los tiempos del video. Al ejecutar hay una cuenta regresiva y la canción se pone en el instante en que aparece "¡PLAY!"; `desfase` en el YAML corrige un adelanto o atraso.
+
+**Robot real (16/12/2026).** Video: [`evidencias/robot/Act15.mp4`](evidencias/robot/Act15.mp4). La coreografía se ejecutó completa y terminó en HOME.
+
+![Coreografía - robot real](resultados/robot/act15_coreografia/act15_coreografia.png)
 
 ---
 
@@ -607,9 +716,8 @@ Todos los videos comienzan con la introducción oficial de LabSIR.
 | Identificación de motores (Act. 2) | [`evidencias/robot/Act2.mp4`](evidencias/robot/Act2.mp4) |
 | Movimiento individual (Act. 4) | [`evidencias/robot/Act4.mp4`](evidencias/robot/Act4.mp4) |
 | Movimiento simultáneo y secuencial (Act. 7 y 8) | [`evidencias/robot/Act7y8.mp4`](evidencias/robot/Act7y8.mp4) |
-| Enseñanza y repetición de poses (Act. 13) | 🔧 *pendiente* |
-| Trazado de las figuras (Act. 14) | 🔧 *pendiente* |
-| Coreografía completa (Act. 15) | 🔧 *pendiente* |
+| Enseñanza de poses y trazado de figuras (Act. 13 y 14) | [`evidencias/robot/Act13y14.mp4`](evidencias/robot/Act13y14.mp4) |
+| Coreografía (Act. 15) | [`evidencias/robot/Act15.mp4`](evidencias/robot/Act15.mp4) |
 
 ---
 

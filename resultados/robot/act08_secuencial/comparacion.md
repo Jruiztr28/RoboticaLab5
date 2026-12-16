@@ -1,4 +1,4 @@
 | Modo | Tiempo [s] | Recorrido TCP [mm] | Distancia directa [mm] | Jerk RMS [°/s³] |
 |---|---|---|---|---|
-| simultáneo | 1.91 | 183 | 164 | 399 |
-| secuencial | 4.81 | 300 | 180 | 239 |
+| simultáneo | 1.78 | 170 | 160 | 370 |
+| secuencial | 4.65 | 261 | 176 | 239 |
