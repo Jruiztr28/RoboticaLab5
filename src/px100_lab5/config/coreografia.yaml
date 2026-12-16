@@ -6,7 +6,8 @@
 # (Enter al empezar la canción y espacio en cada cambio de sección).
 # Los keyframes se ubican con 'f' = fracción de la sección (0 = inicio,
 # 1 = final), así que al remarcar las secciones toda la coreografía se
-# reacomoda sola. Ángulos en grados [base, hombro, codo, muñeca, pinza].
+# reacomoda sola. Ángulos en grados [base, hombro, codo, muñeca, pinza], convención del KIT
+# (0 = brazo recto; poses convertidas desde la versión PX100: codo + 90, pinza - 57.6).
 # Validar sin mover:  ros2 run px100_lab5 coreografia --validar
 # =====================================================================
 cancion: "Dubidubidu (Chipi Chipi Chapa Chapa) - Christell"
@@ -16,20 +17,20 @@ velocidad_limite: 110.0 # °/s máximos permitidos en la coreografía
 
 poses:
   home:          [0, 0, 0, 0, 0]
-  reverencia:    [0, 20, 15, 25, 0]
-  erguido:       [0, -20, -25, -30, 0]
-  izq:           [55, 0, 20, 15, 25]
-  der:           [-55, 0, 20, 15, -25]
-  izq_alto:      [45, -25, -20, -15, 30]
-  der_alto:      [-45, -25, -20, -15, -30]
-  pinza_abre:    [0, -10, 10, 0, 40]
-  pinza_cierra:  [0, -10, 10, 0, -40]
-  ola_1:         [30, 10, -15, 25, 10]
-  ola_2:         [-30, -10, 25, -25, -10]
-  mira_arriba:   [0, -30, -45, -45, 0]
-  picoteo:       [0, 10, 15, 40, 0]
-  giro_izq:      [90, -15, 10, 20, 35]
-  giro_der:      [-90, -15, 10, 20, -35]
+  reverencia:    [0, 20, 105, 25, -57.6]
+  erguido:       [0, -20, 65, -30, -57.6]
+  izq:           [55, 0, 110, 15, -32.6]
+  der:           [-55, 0, 110, 15, -82.6]
+  izq_alto:      [45, -25, 70, -15, -27.6]
+  der_alto:      [-45, -25, 70, -15, -87.6]
+  pinza_abre:    [0, -10, 100, 0, -17.6]
+  pinza_cierra:  [0, -10, 100, 0, -97.6]
+  ola_1:         [30, 10, 75, 25, -47.6]
+  ola_2:         [-30, -10, 115, -25, -67.6]
+  mira_arriba:   [0, -30, 45, -45, -57.6]
+  picoteo:       [0, 10, 105, 40, -57.6]
+  giro_izq:      [90, -15, 100, 20, -22.6]
+  giro_der:      [-90, -15, 100, 20, -92.6]
 
 secciones:
   - {nombre: intro,      inicio: 0.0}

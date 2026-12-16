@@ -1,8 +1,9 @@
 """Cinemática directa e inversa del PhantomX Pincher X100.
 
-Convención de ángulos: la misma de ``robot.xacro`` y de ``/joint_states``
-(radianes). Con q = 0 el brazo superior queda vertical y el antebrazo y la
-pinza quedan horizontales hacia +x. Un valor positivo de hombro, codo o muñeca
+Convención de ángulos: la misma del controlador del KIT, de ``/joint_states`` y
+de RViz (radianes). Con q = 0 (servos en 512) el brazo queda RECTO hacia arriba.
+El parámetro ``codo_cero`` de la geometría fija la convención del codo:
+pi/2 = brazo recto en q = 0 (KIT), 0 = antebrazo horizontal en q = 0 (PX100). Un valor positivo de hombro, codo o muñeca
 inclina el eslabón hacia adelante/abajo; un valor positivo de base gira el
 brazo en sentido antihorario visto desde arriba (eje +z).
 
@@ -11,7 +12,7 @@ Parámetros Denavit–Hartenberg estándar (distal):
     i | theta_i        | d_i | a_i | alpha_i
     1 | q1             | d1  | 0   | -pi/2
     2 | q2 - beta      | 0   | La  | 0
-    3 | q3 + beta      | 0   | L3  | 0
+    3 | q3 + beta - c  | 0   | L3  | 0      (c = codo_cero)
     4 | q4             | 0   | L4  | 0
 
 con La = sqrt(L2^2 + Lm^2) y beta = atan2(L2, Lm). Al final se aplica una
@@ -30,13 +31,17 @@ import numpy as np
 
 @dataclass(frozen=True)
 class Geometria:
-    """Dimensiones en metros (URDF del curso, verificadas con las mallas STL)."""
+    """Dimensiones en metros: PhantomX Pincher del KIT, medidas en la Actividad 3.
 
-    d1: float = 0.08945   # superficie de la base -> eje del hombro
-    L2: float = 0.1010    # componente vertical hombro -> codo
-    Lm: float = 0.0315    # desfase horizontal hombro -> codo
-    L3: float = 0.1010    # codo -> muñeca
-    L4: float = 0.1190    # muñeca -> TCP
+    z = 0 es la superficie de la placa del KIT, debajo del eje de la base.
+    """
+
+    d1: float = 0.1267    # placa -> eje del hombro (47.2 pedestal + 79.5)
+    L2: float = 0.1060    # hombro -> codo (brazo recto)
+    Lm: float = 0.0       # el codo queda exactamente sobre el hombro
+    L3: float = 0.1060    # codo -> muñeca
+    L4: float = 0.0885    # muñeca -> TCP (centro de los dedos)
+    codo_cero: float = math.pi / 2   # pi/2: q = 0 es el brazo recto (convención del KIT)
 
     @property
     def La(self) -> float:
@@ -59,7 +64,7 @@ def tabla_dh(g: Geometria) -> List[dict]:
     return [
         {'i': 1, 'theta': 'q1', 'offset': 0.0, 'd': g.d1, 'a': 0.0, 'alpha': -math.pi / 2},
         {'i': 2, 'theta': 'q2', 'offset': -g.beta, 'd': 0.0, 'a': g.La, 'alpha': 0.0},
-        {'i': 3, 'theta': 'q3', 'offset': g.beta, 'd': 0.0, 'a': g.L3, 'alpha': 0.0},
+        {'i': 3, 'theta': 'q3', 'offset': g.beta - g.codo_cero, 'd': 0.0, 'a': g.L3, 'alpha': 0.0},
         {'i': 4, 'theta': 'q4', 'offset': 0.0, 'd': 0.0, 'a': g.L4, 'alpha': 0.0},
     ]
 
@@ -139,7 +144,8 @@ def cinematica_inversa(x: float, y: float, z: float, theta: float,
     theta es el ángulo de la pinza respecto a la horizontal, positivo hacia
     abajo, medido en el plano vertical que contiene al TCP y al eje de la base,
     con theta = 0 apuntando hacia afuera (lejos del eje). Con la base al
-    frente theta = q2 + q3 + q4; con la base girada 180° theta = π - (q2+q3+q4).
+    frente theta = q2 + q3 + q4 - codo_cero; con la base girada 180°
+    theta = π - (q2 + q3 + q4 - codo_cero).
     Devuelve una lista vacía si el punto no es alcanzable geométricamente.
     """
     soluciones: List[SolucionIK] = []
@@ -167,8 +173,8 @@ def cinematica_inversa(x: float, y: float, z: float, theta: float,
             gamma1 = math.atan2(v, u) - math.atan2(g.L3 * math.sin(delta),
                                                     g.La + g.L3 * math.cos(delta))
             q2 = g.beta - gamma1
-            q3 = -(gamma1 + delta) - q2
-            q4 = th - q2 - q3
+            q3 = -(gamma1 + delta) - q2 + g.codo_cero
+            q4 = th - q2 - q3 + g.codo_cero
             q = [_envolver(q1), _envolver(q2), _envolver(q3), _envolver(q4)]
             codo = 'arriba' if _codo_arriba(q, g) else 'abajo'
             if any(np.allclose(s.q, q, atol=1e-9) for s in soluciones):
@@ -198,7 +204,7 @@ def _codo_arriba(q: Sequence[float], g: Geometria) -> bool:
 def theta_mundo(q: Sequence[float], g: Geometria = Geometria()) -> float:
     """θ (convención de cinematica_inversa) de una configuración dada."""
     f = cinematica_directa(q, g)
-    paso = q[1] + q[2] + q[3]
+    paso = q[1] + q[2] + q[3] - g.codo_cero
     # ¿el TCP está del lado hacia donde mira la base?
     adelante = f['x'] * math.cos(q[0]) + f['y'] * math.sin(q[0])
     return _envolver(paso if adelante >= 0 else math.pi - paso)
@@ -213,8 +219,9 @@ def alcance_maximo(g: Geometria = Geometria()) -> float:
     return g.La + g.L3 + g.L4
 
 
-def fk_urdf(q: Sequence[float], L1: float = 0.0445, d1: float = 0.08945, L2: float = 0.1010,
-            Lm: float = 0.0315, L3: float = 0.1010, L4: float = 0.1190) -> np.ndarray:
+def fk_urdf(q: Sequence[float], L1: float = 0.0350, d1: float = 0.1267, L2: float = 0.1060,
+            Lm: float = 0.0, L3: float = 0.1060, L4: float = 0.0885,
+            codo_cero: float = math.pi / 2) -> np.ndarray:
     """Cadena de transformaciones copiada de robot.xacro (validación del DH).
 
     Reproduce joint a joint los <origin xyz rpy> del Xacro, tal como lo hace
@@ -237,5 +244,6 @@ def fk_urdf(q: Sequence[float], L1: float = 0.0445, d1: float = 0.08945, L2: flo
     M = T((0, 0, d1 - L1)) @ T((0, 0, 0), (0, 0, q[0]))
     M = M @ T((0, 0, L1), (-math.pi / 2, 0, 0)) @ T((0, 0, 0), (0, 0, q[1]))
     M = M @ T((Lm, -L2, 0), (0, 0, -b)) @ T((0, 0, 0), (0, 0, q[2]))
-    M = M @ T((L3 * math.cos(b), L3 * math.sin(b), 0), (0, 0, b)) @ T((0, 0, 0), (0, 0, q[3]))
+    c = b - codo_cero
+    M = M @ T((L3 * math.cos(c), L3 * math.sin(c), 0), (0, 0, c)) @ T((0, 0, 0), (0, 0, q[3]))
     return M @ T((L4, 0, 0), (math.pi / 2, 0, 0))

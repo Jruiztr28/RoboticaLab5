@@ -9,6 +9,8 @@
 
 Este repositorio contiene la solución completa del Laboratorio 5: el paquete propio `px100_lab5` (ROS 2, Python) y los paquetes base del curso `pincher_control` y `pincher_description`, construidos a partir de la guía oficial. Con `px100_lab5` se controla el manipulador articulación por articulación y en conjunto. También calibra el cero, aplica los límites seguros y genera trayectorias interpoladas y sinusoidales. Además resuelve la cinemática directa e inversa, permite enseñar y reproducir poses, traza figuras con cinemática inversa y ejecuta una coreografía sincronizada con música.
 
+> **Robot real (15/12/2026).** Actividades 1, 2, 3 y 4 hechas con el PhantomX Pincher del KIT; el paquete quedó adaptado a sus medidas y a la convención q = 0 → brazo recto (ver secciones 3 y 4). Las tablas y gráficas de las actividades 4 a 15 que siguen son de la versión PX100 (offline/RViz) y se regeneran al correrlas en el robot.
+
 > **Estado del trabajo.** Todo el software está implementado y se ejecutó completo de dos maneras: sin ROS, con un modelo de servo (`--offline`, carpeta `resultados/offline`), y con ROS 2 Lyrical + RViz en WSL usando el controlador del curso en modo `use_hardware:=false` (carpeta `resultados/rviz`, capturas en `evidencias/rviz`). Las gráficas de desempeño del README salen del modelo de servo porque este incluye retardo y error de cero; en RViz la posición "medida" es la que publica el controlador sin hardware. Cada figura indica su origen en la esquina. Las mediciones que solo pueden hacerse con el robot físico (actividades 1, 2, 5 y 6, el error real de seguimiento y los videos) están marcadas con 🔧. Para tomarlas se ejecutan los mismos comandos contra el robot, y las gráficas se regeneran solas en `resultados/robot/`.
 
 ## Contenido
@@ -139,71 +141,69 @@ flowchart TD
 
 ## 3. Actividades 1 y 2 - Preparación e identificación de motores
 
-### Actividad 1 - Preparación del robot 🔧
+> **Robot usado (15/12/2026):** PhantomX Pincher del KIT del laboratorio ([labsir-un/KIT_Phantom_X_Pincher_ROS2](https://github.com/labsir-un/KIT_Phantom_X_Pincher_ROS2)), con 5 servos AX-12A y **pinza de dedos**. No es el PX100 de Interbotix: con todos los servos en 512 el brazo queda **recto hacia arriba**. Desde el 15/12/2026 todo el paquete usa esa convención (**q = 0 → brazo recto**), que es la misma de `/joint_states`, de RViz y del controlador. RViz carga el modelo oficial del KIT ajustado a las medidas de la Actividad 3.
 
-Procedimiento que se sigue con el robot (detallado en la guía de ejecución):
+### Actividad 1 - Preparación del robot ✅
 
-1. Robot en la posición de reposo, con el brazo recogido y la pinza lejos de la mesa. Fuente apagada y cable USB del U2D2 conectado.
-2. Revisar los cables DYNAMIXEL entre los cinco servos y que la fuente sea la del kit (12 V).
-3. En Windows, conectar el U2D2 a WSL con `usbipd attach --wsl --busid <BUSID>` y comprobar `/dev/ttyUSB0` en Ubuntu.
-4. Escanear los IDs con `ros2 run pincher_control scan_dynamixel --ros-args -p protocol_version:=1.0` (AX-12A usa protocolo 1.0).
-5. Lanzar `ros2 launch px100_lab5 lab5.launch.py use_hardware:=true` y comparar el modelo de RViz con la postura real antes de mover. Las dos deben coincidir.
+1. Fuente de 12 V del kit y cable USB del U2D2. En Windows: `usbipd attach --wsl --busid 1-4` (el U2D2 aparece como `0403:0000 USB Serial Converter`); en Ubuntu: `/dev/ttyUSB0`.
+2. Escaneo: `ros2 run pincher_control scan_dynamixel --ros-args -p protocol_version:=1.0` → **IDs 1, 2, 3, 4 y 5, `model_number = 12` (AX-12A), protocolo 1.0, 1 Mbps**.
+3. Posición leída con el brazo recto: raw 511-512 en los 5 motores (≈ 0 rad, ±0.3° = 1 tick).
+4. `ros2 launch px100_lab5 lab5.launch.py use_hardware:=true motor_model:=ax12a`: comunicación inicializada en los 5 motores y RViz coincide con el robot real.
 
-### Actividad 2 - Identificación de motores 🔧
+| Robot real | RViz |
+|---|---|
+| ![](evidencias/robot/act01_robot_real.jpeg) | ![](evidencias/robot/act01_rviz.jpeg) |
 
-Tabla basada en la configuración del controlador del curso (`joint_signs = [1, -1, -1, -1, 1]`, AX-12A con centro en 512). La columna **Verificado** se completa al mover cada articulación con `ros2 run px100_lab5 articular`.
+Observaciones: si la fuente de 12 V está apagada al lanzar, el controlador del curso falla con `Incorrect status packet` y deshabilita todo; se relanza después de encender la fuente. Se vieron lecturas perdidas esporádicas (`There is no status packet`, < 0.1 %) y un paquete corrupto que cerraba el controlador (`IndexError` en `read2ByteTxRx`); se parchó `control_servo.py` para tratarlo como lectura fallida.
 
-| Articulación | ID | Referencia (q = 0) | Sentido positivo (convención del modelo) | Función | Verificado |
+### Actividad 2 - Identificación de motores ✅
+
+Cada articulación se movió +20° desde la postura recta, una a la vez (`Act2.mp4`, webcam + RViz).
+
+| Articulación | ID | Signo en el controlador | Medido [°] | Giro del robot real (+20°) | ¿Coincide con RViz? |
 |---|---|---|---|---|---|
-| Base (`waist`) | 1 | 512 (centro): brazo hacia +x | Antihorario visto desde arriba | Orientar el brazo (yaw) | 🔧 |
-| Hombro (`shoulder`) | 2 | 512: brazo superior vertical | El brazo se inclina hacia adelante/abajo | Alcance y altura | 🔧 |
-| Codo (`elbow`) | 3 | 512: antebrazo horizontal | El antebrazo baja | Alcance y altura | 🔧 |
-| Muñeca (`wrist`) | 4 | 512: pinza alineada con el antebrazo | La pinza baja (pitch +) | Orientación de la pinza | 🔧 |
-| Pinza (`gripper`) | 5 | 512: dedos a media apertura | Abre/cierra (verificar) | Sujetar / soltar | 🔧 |
+| Base (`waist`) | 1 | +1 | +19.1 | antihorario visto desde arriba | Sí |
+| Hombro (`shoulder`) | 2 | −1 | +21.1 | se inclina hacia adelante | Sí |
+| Codo (`elbow`) | 3 | −1 | +21.1 | se inclina hacia adelante | Sí |
+| Muñeca (`wrist`) | 4 | −1 | +20.5 | se inclina hacia adelante | Sí |
+| Pinza (`gripper`) | 5 | +1 | +19.9 | cierra (ver nota) | Sí |
+
+Nota de la pinza: su mecanismo es de biela. Cierra en −100° (13 mm entre dedos), abre al máximo en −15.2° (35 mm) y pasado ese ángulo **vuelve a cerrar** (no se tranca). Por eso +20° desde 0 la cierra.
 
 ---
 
-## 4. Actividad 3 - Medición del robot y plano de planta
+## 4. Actividad 3 - Medición del robot y plano de planta ✅
 
-Se usó la **alternativa 2: medición de los archivos STL** del repositorio de modelos, contrastada con el Xacro del curso, que usa las mismas cotas. Con el robot real, las medidas se confirman con calibrador.
+Medidas con calibrador sobre el robot real en HOME (centros de los horns de los AX-12A), comparadas con el URDF del KIT.
 
-![Diagrama geométrico](docs/figuras/diagrama_geometrico.png)
+| Magnitud | Medido [mm] | KIT [mm] |
+|---|---|---|
+| Placa del KIT → superficie del pedestal | 47.2 | 43.0 |
+| Pedestal → eje del hombro (motor 2) | 79.5 | 75.0 |
+| Pedestal → disco del motor de la base (motor 1) | 38.2 | 40.0 |
+| Hombro → codo (L₂) | 106.0 | 99.5 |
+| Desfase horizontal hombro → codo (Lm) | 0 | 0 |
+| Codo → muñeca (L₃) | 106.0 | 99.5 |
+| Muñeca → base inferior de la pinza | 65.5 | 64.5 |
+| Muñeca → punta de los dedos | 110.0 | ~102 |
+| Largo del dedo (base → fibra más lejana) | 43.0 | ~37 |
+| Muñeca → TCP (centro del dedo, L₄) | 88.5 | 83.5 |
+| Pinza abierta (máx., `gripper` = −15.2°) / cerrada (−100.0°) | 35 / 13 | — |
+| Zona blanca: diámetro / centro → eje de la base | 145 / 96 (KIT) | 146 / 96 |
 
-| Magnitud | Símbolo | Valor [mm] | Fuente |
-|---|---|---|---|
-| Altura de la base (apoyo → eje de la base) | — | 44.95 | Xacro (`0.08945 - L1`) |
-| Base → eje del hombro | d₁ | 89.45 | Xacro |
-| Hombro → codo (vertical) | L₂ | 101.0 | Xacro y STL del brazo superior (116.7 mm de pieza) |
-| Hombro → codo (desfase horizontal) | Lm | 31.5 | Xacro |
-| Hombro → codo (distancia entre ejes) | La | 105.8 | √(L₂² + Lm²) |
-| Codo → muñeca | L₃ | 101.0 | Xacro y STL del antebrazo (114.2 mm de pieza) |
-| Muñeca → TCP | L₄ | 119.0 | Xacro (`joint4`) |
-| Muñeca → eje de los dedos | — | 66.0 | Xacro (`gripper`) |
-| Altura del TCP en HOME | — | 190.45 | FK |
-| Alcance horizontal en HOME | — | 251.5 | FK |
-
-Dimensiones principales de las piezas, tomadas de la caja envolvente de cada STL:
-
-| Pieza (STL) | Dimensiones [mm] |
-|---|---|
-| Base `px100_1_base` | 120 × 189.8 × 52.6 |
-| Soporte del hombro `px100_2_shoulder` | 42.4 × 42.3 × 55.7 |
-| Brazo superior `px100_3_upper_arm` | 44 × 57.2 × 116.7 |
-| Antebrazo `px100_4_forearm` | 44 × 114.2 × 28.5 |
-| Cuerpo de la pinza `px100_5_gripper` | 44 × 66.4 × 46.7 |
-| Barra de la pinza `px100_7_gripper_bar` | 103.5 × 28 × 49.2 |
-| Dedo `px100_8_gripper_finger` | 55.3 × 16 × 29 |
-| Recorrido de cada dedo (modelo) | 15 a 40 desde el eje de la pinza |
+Geometría usada desde ahora (`config/lab5.yaml`, z = 0 en la placa del KIT bajo el eje de la base): d₁ = 126.7 mm (placa → hombro), L₂ = L₃ = 106 mm, Lm = 0, L₄ = 88.5 mm, `codo_cero` = 90° (q = 0 brazo recto). TCP en HOME a 427.2 mm sobre la placa; alcance del TCP 300.5 mm a la altura del hombro y 272.5 mm sobre la placa. La cinemática DH coincide con el URDF del KIT (TF `world → tcp`) con error 0.00 mm en 300 configuraciones aleatorias.
 
 ### Plano de planta
 
-El plano muestra la base, el alcance máximo del TCP (326 mm), la zona cómoda de trabajo, los límites seguros de la base, la zona de dibujo de la actividad 14 y la ubicación del operador.
+![Plano de planta](evidencias/robot/act03_plano_planta.png)
 
-![Plano de planta](docs/figuras/plano_planta.png)
+Tabla completa: [`evidencias/robot/act03_medidas.md`](evidencias/robot/act03_medidas.md).
+
+El modelo de RViz (`src/pincher_description/urdf/robot.xacro`) se genera con [`scripts/robot_real/lab5_kit_urdf.py`](scripts/robot_real/lab5_kit_urdf.py) a partir del paquete `phantomx_pincher_description` del KIT, que `scripts/instalar_lab5_wsl.sh` descarga y copia al workspace. Para mover el robot real a mano con límites seguros está [`scripts/robot_real/lab5_sliders.py`](scripts/robot_real/lab5_sliders.py).
 
 ---
 
-## 5. Actividad 4 - Movimiento individual
+## 5. Actividad 4 - Movimiento individual ✅
 
 `articular` muestra una tabla con la posición actual y los límites de cada articulación. Se elige una articulación (1-5) y se escribe el ángulo en grados. El movimiento sale con una trayectoria quíntica, partiendo de la posición actual, y cualquier valor fuera de los límites o que lleve el brazo a la mesa se rechaza con su motivo. Con `--demo` cada articulación recorre tres posiciones y vuelve a HOME:
 
@@ -213,9 +213,13 @@ El plano muestra la base, el alcance máximo del TCP (326 mm), la zona cómoda d
 | Hombro | 30, −30, 15 |
 | Codo | 45, −45, 30 |
 | Muñeca | 60, −60, 30 |
-| Pinza | 30, −30, 15 |
+| Pinza | −30 (abierta), −90 (cerrada), −50 |
 
-Primera posición de cada articulación en RViz (`articular --demo`):
+**Robot real (16/12/2026).** `articular --demo` se ejecutó con el robot del KIT y RViz abierto: las cinco articulaciones recorrieron sus tres posiciones y volvieron a HOME (brazo recto) sin rechazos ni pérdidas de comunicación que afectaran el movimiento. Video: [`evidencias/robot/Act4.mp4`](evidencias/robot/Act4.mp4). Salida del programa: [`evidencias/robot/act04_individual.txt`](evidencias/robot/act04_individual.txt).
+
+La pinza se mueve entre −30° y −90° porque su mecanismo de biela abre al máximo en −15.2° y, pasado ese ángulo, vuelve a cerrar (Actividad 2).
+
+Primera posición de cada articulación en RViz (`articular --demo`, versión PX100 de referencia):
 
 | Base 45° | Hombro 30° | Codo 45° | Muñeca 60° | Pinza 30° |
 |---|---|---|---|---|
@@ -530,7 +534,8 @@ Todos los videos comienzan con la introducción oficial de LabSIR.
 
 | Video | Enlace |
 |---|---|
-| Movimiento individual (Act. 4) | 🔧 *pendiente* |
+| Identificación de motores (Act. 2) | [`evidencias/robot/Act2.mp4`](evidencias/robot/Act2.mp4) |
+| Movimiento individual (Act. 4) | [`evidencias/robot/Act4.mp4`](evidencias/robot/Act4.mp4) |
 | Movimiento simultáneo y secuencial (Act. 7 y 8) | 🔧 *pendiente* |
 | Enseñanza y repetición de poses (Act. 13) | 🔧 *pendiente* |
 | Trazado de las figuras (Act. 14) | 🔧 *pendiente* |

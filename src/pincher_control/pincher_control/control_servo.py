@@ -251,12 +251,16 @@ class PincherController(Node):
         method = methods.get(size)
         if method is None:
             raise ValueError(f'Tamaño de registro no soportado: {size}')
-        comm_result, dxl_error = method(
-            self.port_handler,
-            int(dxl_id),
-            int(address),
-            int(value),
-        )
+        try:  # LAB5_PARCHE
+            comm_result, dxl_error = method(
+                self.port_handler,
+                int(dxl_id),
+                int(address),
+                int(value),
+            )
+        except Exception as exc:  # noqa: BLE001
+            self.get_logger().error(f'ID {dxl_id}: paquete corrupto escribiendo {label}: {exc!r}')
+            return False
         if comm_result != COMM_SUCCESS or dxl_error != 0:
             self.get_logger().error(
                 f'ID {dxl_id}: error escribiendo {label}: '
@@ -282,11 +286,15 @@ class PincherController(Node):
         method = methods.get(size)
         if method is None:
             raise ValueError(f'Tamaño de registro no soportado: {size}')
-        value, comm_result, dxl_error = method(
-            self.port_handler,
-            int(dxl_id),
-            int(address),
-        )
+        try:  # LAB5_PARCHE: un paquete corrupto no debe cerrar el controlador
+            value, comm_result, dxl_error = method(
+                self.port_handler,
+                int(dxl_id),
+                int(address),
+            )
+        except Exception as exc:  # noqa: BLE001
+            self.get_logger().error(f'ID {dxl_id}: paquete corrupto leyendo {label}: {exc!r}', throttle_duration_sec=2.0)
+            return None, False
         if comm_result != COMM_SUCCESS or dxl_error != 0:
             now_ns = self.get_clock().now().nanoseconds
             previous_ns = self._last_read_error_ns.get(dxl_id, 0)

@@ -1,0 +1,6 @@
+articulacion,id,signo,objetivo_deg,medido_deg,raw_objetivo,giro_real,coincide_rviz
+waist,1,1,20.0,19.1,580,antihorario,Sí
+shoulder,2,-1,20.0,21.1,444,antihorario,Sí
+elbow,3,-1,20.0,21.1,444,antihorario,Sí
+wrist,4,-1,20.0,20.5,444,antihorario,Sí
+gripper,5,1,20.0,19.9,580,cierra,Sí

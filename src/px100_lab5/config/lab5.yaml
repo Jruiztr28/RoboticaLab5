@@ -1,8 +1,11 @@
 # =====================================================================
 # Laboratorio 5 - PhantomX Pincher X100 (ROS 2 Lyrical)
-# Todos los ángulos en GRADOS, en la convención de robot.xacro y /joint_states:
-#   q = 0  -> brazo superior vertical, antebrazo y pinza horizontales.
-#   hombro/codo/muñeca positivos -> el eslabón baja hacia adelante.
+# Robot: PhantomX Pincher del KIT (labsir-un), con pinza. Medidas de la Actividad 3.
+# Todos los ángulos en GRADOS, en la convención del controlador, /joint_states y RViz:
+#   q = 0  -> brazo RECTO hacia arriba (todos los servos en 512).
+#   hombro/codo/muñeca positivos -> el eslabón se inclina hacia adelante (+x).
+#   pinza: -100 = cerrada (13 mm entre dedos), -15.2 = apertura máxima (35 mm);
+#          pasado -15.2 el mecanismo vuelve a cerrar (no se tranca).
 #   base positiva -> giro antihorario visto desde arriba.
 # Los archivos limites.yaml y calibracion.yaml (generados por las
 # actividades 6 y 5) reemplazan los valores correspondientes de este archivo.
@@ -12,35 +15,37 @@ robot:
   joint_names: [waist, shoulder, elbow, wrist, gripper]
   nombres: [Base, Hombro, Codo, Muñeca, Pinza]
 
-  # Geometría en metros (URDF del curso, contrastada con las mallas STL).
+  # Geometría en metros, medida en el robot (Actividad 3).
+  # z = 0 es la superficie de la placa del KIT, debajo del eje de la base.
   geometria:
-    d1: 0.08945   # superficie de apoyo -> eje del hombro
-    L2: 0.1010    # hombro -> codo (componente vertical)
-    Lm: 0.0315    # hombro -> codo (desfase horizontal)
-    L3: 0.1010    # codo -> muñeca
-    L4: 0.1190    # muñeca -> TCP
+    d1: 0.1267    # placa -> eje del hombro (pedestal 47.2 + 79.5)
+    L2: 0.1060    # hombro -> codo
+    Lm: 0.0       # el codo queda exactamente sobre el hombro (brazo recto)
+    L3: 0.1060    # codo -> muñeca
+    L4: 0.0885    # muñeca -> TCP (centro de los dedos; la punta está a 110 mm)
+    codo_cero: 1.5707963   # rad; q = 0 es el brazo recto
 
   home: [0.0, 0.0, 0.0, 0.0, 0.0]
 
   # Límites mecánicos del servo alrededor del centro (AX-12A: ±150°).
   limites_fisicos:
-    inferior: [-150.0, -150.0, -150.0, -150.0, -90.0]
-    superior: [ 150.0,  150.0,  150.0,  150.0,  90.0]
+    inferior: [-150.0, -150.0, -150.0, -150.0, -150.0]
+    superior: [ 150.0,  150.0,  150.0,  150.0,  150.0]
 
   # Límites seguros PROVISIONALES. La Actividad 6 los mide en el robot real
   # y los guarda en config/limites.yaml, que tiene prioridad.
   limites_seguros:
-    inferior: [-140.0, -95.0, -100.0, -100.0, -45.0]
-    superior: [ 140.0,  95.0,   95.0,  100.0,  45.0]
+    inferior: [-140.0, -95.0, -120.0, -95.0, -100.0]
+    superior: [ 140.0,  95.0,  120.0,  95.0,   60.0]
 
   # Corrección de cero (Actividad 5): q_enviado = q_deseado + offset.
   offsets_cero: [0.0, 0.0, 0.0, 0.0, 0.0]
 
   # Revisión geométrica: ningún punto del brazo por debajo de estas alturas.
-  z_min_tcp: 0.005          # m sobre la superficie de apoyo
-  z_min_articulaciones: 0.030
-  radio_base: 0.065         # m, cilindro de la base que el TCP no puede invadir
-  altura_base: 0.060
+  z_min_tcp: 0.005          # m sobre la placa del KIT
+  z_min_articulaciones: 0.065   # codo y muñeca por encima de las canecas (58 mm)
+  radio_base: 0.065         # m, cilindro del pedestal y la base que el TCP no puede invadir
+  altura_base: 0.110
 
 ejecucion:
   frecuencia_hz: 30.0       # tasa de envío de /pincher/command

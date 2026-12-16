@@ -31,7 +31,7 @@ def generate_launch_description():
         DeclareLaunchArgument('use_hardware', default_value='false'),
         DeclareLaunchArgument('port', default_value='/dev/ttyUSB0'),
         DeclareLaunchArgument('baudrate', default_value='1000000'),
-        DeclareLaunchArgument('use_meshes', default_value='true'),
+        DeclareLaunchArgument('use_meshes', default_value='false'),
         DeclareLaunchArgument('start_gui', default_value='false',
                               description='GUI Tkinter del curso (no usar junto a los programas)'),
         DeclareLaunchArgument('start_rviz', default_value='true'),
@@ -52,9 +52,9 @@ def generate_launch_description():
         }.items())]),
         Node(
             package='tf2_ros', executable='static_transform_publisher', name='tcp_tf',
-            arguments=['--x', '0.119', '--y', '0', '--z', '0',
-                       '--roll', '1.5707963', '--pitch', '0', '--yaw', '0',
-                       '--frame-id', 'link4', '--child-frame-id', 'tcp'],
+            arguments=['--x', '0.0', '--y', '0', '--z', '0',
+                       '--roll', '0', '--pitch', '0', '--yaw', '0',
+                       '--frame-id', 'tcp', '--child-frame-id', 'tcp_lab5'],
         ),
         Node(
             package='rviz2', executable='rviz2', name='rviz2', output='screen',

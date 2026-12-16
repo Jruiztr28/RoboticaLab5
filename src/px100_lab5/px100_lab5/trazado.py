@@ -10,7 +10,7 @@ la recorrida por el TCP (rojo) en el tópico /lab5/trazo.
 
 Uso:
   ros2 run px100_lab5 trazado --figura cuadrado|triangulo|circulo|iniciales
-       [--centro 190 0] [--tam 80] [--z 30] [--theta 60] [--vel 25]
+       [--centro 100 0] [--tam 80] [--z 30] [--theta 60] [--vel 25]
 """
 
 import argparse
@@ -128,7 +128,8 @@ def main(args=None) -> None:
     parser = argparse.ArgumentParser(description='Actividad 14 - trazado de figuras')
     parser.add_argument('--figura', default='cuadrado',
                         choices=['cuadrado', 'triangulo', 'circulo', 'iniciales'])
-    parser.add_argument('--centro', type=float, nargs=2, default=[190.0, 0.0], help='mm')
+    parser.add_argument('--centro', type=float, nargs=2, default=[100.0, 0.0],
+                        help='mm (por defecto, centro de la zona blanca del KIT)')
     parser.add_argument('--tam', type=float, default=80.0, help='lado/diámetro en mm')
     parser.add_argument('--z', type=float, default=30.0, help='altura del TCP al dibujar (mm)')
     parser.add_argument('--levantar', type=float, default=25.0, help='mm sobre el plano entre trazos')

@@ -23,7 +23,7 @@ sudo apt-get install -y \
     ros-lyrical-joint-state-publisher ros-lyrical-joint-state-publisher-gui \
     ros-lyrical-rviz2 ros-lyrical-tf2-ros ros-lyrical-tf2-tools liburdfdom-tools \
     python3-tk python3-serial python3-numpy python3-yaml python3-matplotlib python3-pil python3-pytest \
-    ffmpeg git
+    ffmpeg git git-lfs
 
 verde "[2/4] Repositorio en $WS/src/RoboticaLab5"
 mkdir -p "$WS/src"
@@ -32,6 +32,16 @@ if [ -d "$WS/src/RoboticaLab5/.git" ]; then
 else
     git clone "$REPO_URL" "$WS/src/RoboticaLab5"
 fi
+# Modelo oficial del KIT (PhantomX Pincher con pinza, canastilla y canecas) que usa RViz.
+# Se clona fuera del workspace y se copia solo phantomx_pincher_description: el KIT trae su
+# propio pincher_control, que chocaría con el del curso.
+KIT=$HOME/KIT_Phantom_X_Pincher_ROS2
+if [ ! -d "$KIT/.git" ]; then
+    git lfs install >/dev/null 2>&1 || true
+    git clone --depth 1 https://github.com/labsir-un/KIT_Phantom_X_Pincher_ROS2 "$KIT"
+fi
+git -C "$KIT" lfs pull >/dev/null 2>&1 || true
+mkdir -p "$WS/src/kit" && cp -r "$KIT/phantom_ws/src/phantomx_pincher_description" "$WS/src/kit/"
 
 verde "[3/4] Compilación"
 set +u

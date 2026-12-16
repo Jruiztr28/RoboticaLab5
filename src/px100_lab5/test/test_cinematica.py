@@ -23,9 +23,10 @@ def test_dh_coincide_con_urdf():
 
 def test_home():
     f = cinematica_directa([0, 0, 0, 0], G)
-    assert f['x'] == pytest.approx(0.0315 + 0.101 + 0.119)
-    assert f['z'] == pytest.approx(0.08945 + 0.101)
-    assert f['roll'] == pytest.approx(0) and f['pitch'] == pytest.approx(0)
+    # q = 0: brazo recto hacia arriba
+    assert f['x'] == pytest.approx(G.Lm, abs=1e-12) and f['y'] == pytest.approx(0, abs=1e-12)
+    assert f['z'] == pytest.approx(G.d1 + G.L2 + G.L3 + G.L4)
+    assert f['pitch'] == pytest.approx(-math.pi / 2)
 
 
 def test_ik_ida_y_vuelta():
@@ -67,7 +68,7 @@ def test_seguridad_rechaza():
     with pytest.raises(FueraDeLimites):
         seg.exigir([170, 0, 0, 0, 0])
     with pytest.raises(FueraDeLimites):
-        seg.exigir([0, 45, 0, 0, 0])   # TCP contra la mesa
+        seg.exigir([0, 90, 60, 0, 0])   # brazo horizontal y antebrazo hacia la mesa
 
 
 def test_configuraciones_actividad7_seguras():

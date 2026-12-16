@@ -35,13 +35,13 @@ PASOS = [1.0, 2.0, 5.0, 10.0, 20.0]
 # Poses usadas por --demo (se "enseñan" moviendo el robot a cada una y guardándola).
 POSES_DEMO = [
     ('reposo', [0, 0, 0, 0, 0]),
-    ('mirar_izquierda', [60, -10, 20, 10, 0]),
-    ('recoger_izq', [60, 5, 20, 40, 30]),
-    ('cerrar_pinza', [60, 5, 20, 40, -20]),
-    ('levantar', [30, -15, 10, -10, -20]),
-    ('mirar_derecha', [-50, 0, 25, 20, -20]),
-    ('soltar_der', [-50, 5, 20, 40, 30]),
-    ('saludo', [0, -30, -40, -20, 25]),
+    ('mirar_izquierda', [60, -10, 110, 10, -57.6]),
+    ('recoger_izq', [60, 5, 110, 40, -27.6]),
+    ('cerrar_pinza', [60, 5, 110, 40, -77.6]),
+    ('levantar', [30, -15, 100, -10, -77.6]),
+    ('mirar_derecha', [-50, 0, 115, 20, -77.6]),
+    ('soltar_der', [-50, 5, 110, 40, -27.6]),
+    ('saludo', [0, -30, 50, -20, -32.6]),
 ]
 
 
