@@ -9,7 +9,7 @@
 
 Este repositorio contiene la solución completa del Laboratorio 5: el paquete propio `px100_lab5` (ROS 2, Python) y los paquetes base del curso `pincher_control` y `pincher_description`, construidos a partir de la guía oficial. Con `px100_lab5` se controla el manipulador articulación por articulación y en conjunto. También calibra el cero, aplica los límites seguros y genera trayectorias interpoladas y sinusoidales. Además resuelve la cinemática directa e inversa, permite enseñar y reproducir poses, traza figuras con cinemática inversa y ejecuta una coreografía sincronizada con música.
 
-> **Robot real (15/12/2026).** Actividades 1, 2, 3 y 4 hechas con el PhantomX Pincher del KIT; el paquete quedó adaptado a sus medidas y a la convención q = 0 → brazo recto (ver secciones 3 y 4). Las tablas y gráficas de las actividades 4 a 15 que siguen son de la versión PX100 (offline/RViz) y se regeneran al correrlas en el robot.
+> **Robot real (15/12/2026).** Actividades 1 a 5 hechas con el PhantomX Pincher del KIT; el paquete quedó adaptado a sus medidas y a la convención q = 0 → brazo recto (ver secciones 3 y 4). Las tablas y gráficas de las actividades 4 a 15 que siguen son de la versión PX100 (offline/RViz) y se regeneran al correrlas en el robot.
 
 > **Estado del trabajo.** Todo el software está implementado y se ejecutó completo de dos maneras: sin ROS, con un modelo de servo (`--offline`, carpeta `resultados/offline`), y con ROS 2 Lyrical + RViz en WSL usando el controlador del curso en modo `use_hardware:=false` (carpeta `resultados/rviz`, capturas en `evidencias/rviz`). Las gráficas de desempeño del README salen del modelo de servo porque este incluye retardo y error de cero; en RViz la posición "medida" es la que publica el controlador sin hardware. Cada figura indica su origen en la esquina. Las mediciones que solo pueden hacerse con el robot físico (actividades 1, 2, 5 y 6, el error real de seguimiento y los videos) están marcadas con 🔧. Para tomarlas se ejecutan los mismos comandos contra el robot, y las gráficas se regeneran solas en `resultados/robot/`.
 
@@ -219,6 +219,10 @@ El modelo de RViz (`src/pincher_description/urdf/robot.xacro`) se genera con [`s
 
 La pinza se mueve entre −30° y −90° porque su mecanismo de biela abre al máximo en −15.2° y, pasado ese ángulo, vuelve a cerrar (Actividad 2).
 
+Posición deseada (trayectoria quíntica) y medida por los servos en el robot real. La medida sigue a la deseada con unos 0.3 s de retraso, que es el tiempo que tarda el AX-12A en alcanzar la referencia a la velocidad configurada, y llega a la posición final en todos los movimientos:
+
+![Actividad 4 - robot real](resultados/robot/act04_individual/act04_individual.png)
+
 Primera posición de cada articulación en RViz (`articular --demo`, versión PX100 de referencia):
 
 | Base 45° | Hombro 30° | Codo 45° | Muñeca 60° | Pinza 30° |
@@ -229,7 +233,7 @@ Primera posición de cada articulación en RViz (`articular --demo`, versión PX
 
 ---
 
-## 6. Actividad 5 - Calibración de cero y error articular
+## 6. Actividad 5 - Calibración de cero y error articular ✅
 
 `calibracion` envía cinco posiciones distribuidas en el rango seguro de cada articulación, con las demás en HOME:
 
@@ -239,7 +243,7 @@ Primera posición de cada articulación en RViz (`articular --demo`, versión PX
 | Hombro | ±30, ±15, 0 (con +40° el TCP quedaría a 5 mm de la mesa) |
 | Codo | ±40, ±20, 0 |
 | Muñeca | ±60, ±30, 0 |
-| Pinza | ±30, ±15, 0 |
+| Pinza | −90, −75, −60, −45, −30 (recorrido útil de la biela) |
 
 En cada posición espera 1.2 s y promedia la posición reportada por el servo durante los últimos 0.6 s. Con eso calcula:
 
@@ -249,6 +253,32 @@ En cada posición espera 1.2 s y promedia la posición reportada por el servo du
 - el **desplazamiento de cero**, $\bar e_q$, el promedio con signo.
 
 La corrección se implementa sumando ese desplazamiento a cada comando y se guarda en `config/calibracion.yaml`. Con `--verificar` el barrido se repite con la corrección activa.
+
+**Resultado con el robot real (16/12/2026)**, con `ros2 run px100_lab5 calibracion --verificar` (salida completa en [`evidencias/robot/act05_calibracion.txt`](evidencias/robot/act05_calibracion.txt)):
+
+| Articulación | Error máx. [°] | Error prom. \|e\| [°] | Desplazamiento de cero [°] |
+|---|---|---|---|
+| Base | 0.67 | 0.45 | +0.38 |
+| Hombro | 1.38 | 0.85 | −0.10 |
+| Codo | 1.10 | 0.63 | −0.47 |
+| Muñeca | 0.76 | 0.25 | −0.18 |
+| Pinza | 0.70 | 0.41 | +0.41 |
+
+Con la corrección aplicada ($q_{enviado} = q_{deseado} + \bar e_q$):
+
+| Articulación | Error máx. [°] | Error prom. \|e\| [°] |
+|---|---|---|
+| Base | 0.29 | 0.15 |
+| Hombro | 1.43 | 0.82 |
+| Codo | 1.41 | 0.90 |
+| Muñeca | 0.53 | 0.34 |
+| Pinza | 0.56 | 0.28 |
+
+![Calibración - robot real](resultados/robot/act05_calibracion/act05_calibracion.png)
+
+**Análisis.** Todos los errores están por debajo de 1.5°, que equivale a unos 5 pasos del AX-12A (0.29° por paso). La corrección de cero funciona donde el error es casi constante: en la base el error promedio baja de 0.45° a 0.15°, y en la pinza de 0.41° a 0.28°. En el hombro y el codo, en cambio, el error cambia de signo con la posición: con ángulos positivos el servo queda más allá de lo pedido y con negativos también, siempre alejándose de la vertical. Ese patrón no es un error de cero sino el efecto de la gravedad sobre el brazo combinado con el margen de cumplimiento (*compliance*) del AX-12A, que deja de corregir cuando el error es pequeño. Un desplazamiento constante no puede compensarlo, por eso el error de esas dos articulaciones no mejora (y en el codo empeora un poco, porque su desplazamiento promedio de −0.47° sale de mezclar errores de los dos signos). Para reducirlo habría que bajar el margen de cumplimiento o subir la pendiente del servo, o compensar la gravedad según la postura. La corrección quedó guardada en `config/calibracion.yaml` y todos los programas la aplican.
+
+<details><summary>Resultado de referencia con el modelo de servo (antes de tener el robot)</summary>
 
 Resultado de referencia con el modelo de servo. El modelo incluye un error de cero sintético de [0.9, −1.4, 1.1, −0.6, 0.5]° para comprobar que el método lo detecta y lo corrige. 🔧 Los valores reales salen de correr el mismo comando con el robot.
 
@@ -271,6 +301,9 @@ Con la corrección aplicada:
 | Pinza | 0.04 | 0.03 |
 
 ![Calibración](resultados/offline/act05_calibracion/act05_calibracion.png)
+
+
+</details>
 
 ---
 
