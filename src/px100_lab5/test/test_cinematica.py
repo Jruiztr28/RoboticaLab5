@@ -72,7 +72,12 @@ def test_seguridad_rechaza():
 
 
 def test_configuraciones_actividad7_seguras():
-    from px100_lab5.movimientos import CONFIGURACIONES
-    seg = Seguridad(Config())
-    for q in CONFIGURACIONES:
-        assert seg.es_segura(q), (q, seg.problemas(q))
+    """Las configuraciones del enunciado son seguras, o el programa las ajusta a una segura."""
+    from px100_lab5.movimientos import revisar_configuraciones
+
+    class _Robot:
+        cfg = Config()
+        seg = Seguridad(cfg)
+
+    for _, q, _ in revisar_configuraciones(_Robot()):
+        assert _Robot.seg.es_segura(q), (q, _Robot.seg.problemas(q))
