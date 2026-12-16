@@ -1,0 +1,73 @@
+[lab5_limites] modo=ros | límites: lab5.yaml (provisionales) | offsets: calibracion.yaml (Actividad 5) [0.38, -0.1, -0.47, -0.18, 0.41]°
+
+  j N     elegir articulación (1-5)        +X / -X  mover X grados (p. ej. +5, -1)
+  i       marcar extremo inferior          s        marcar extremo superior
+  m X     margen de seguridad en grados    h        volver a HOME
+  t       ver tabla                        g        guardar y salir
+  q       salir sin guardar
+
+
+[Base = 0.0°] comando [t]: [Base = 0.0°] comando [t]: [Base = 5.0°] comando [t]: [Base = 10.0°] comando [t]: [Base = 15.0°] comando [t]: [Base = 20.0°] comando [t]: articulación | extremo inf. | extremo sup.
+-------------+--------------+-------------
+Base         | None         | None        
+Hombro       | None         | None        
+Codo         | None         | None        
+Muñeca       | None         | None        
+Pinza        | None         | None        
+margen = 10.0°
+[Base = 20.0°] comando [t]: [Base = 40.0°] comando [t]: [Base = 60.0°] comando [t]: [Base = 80.0°] comando [t]: [Base = 130.0°] comando [t]:   exploración: Base = 180.0° fuera de [-150.0, 150.0]°
+[Base = 130.0°] comando [t]: [Base = 150.0°] comando [t]:   exploración: Base = 170.0° fuera de [-150.0, 150.0]°
+[Base = 150.0°] comando [t]:   exploración: Base = 160.0° fuera de [-150.0, 150.0]°
+[Base = 150.0°] comando [t]:   exploración: Base = 155.0° fuera de [-150.0, 150.0]°
+[Base = 150.0°] comando [t]:   exploración: Base = 151.0° fuera de [-150.0, 150.0]°
+[Base = 150.0°] comando [t]: [Base = 100.0°] comando [t]: [Base = 50.0°] comando [t]: [Base = 0.0°] comando [t]: [Base = -20.0°] comando [t]: [Base = -40.0°] comando [t]: [Base = -60.0°] comando [t]: [Base = -80.0°] comando [t]: [Base = -100.0°] comando [t]: [Base = -120.0°] comando [t]: [Base = -140.0°] comando [t]: [Base = -150.0°] comando [t]:   exploración: Base = -151.0° fuera de [-150.0, 150.0]°
+[Base = -150.0°] comando [t]: [Base = -150.0°] comando [t]: [Base = -50.0°] comando [t]: [Base = 0.0°] comando [t]: [Base = 150.0°] comando [t]: [Base = 150.0°] comando [t]: articulación | extremo inf. | extremo sup.
+-------------+--------------+-------------
+Base         | -150.0       | 150.0       
+Hombro       | None         | None        
+Codo         | None         | None        
+Muñeca       | None         | None        
+Pinza        | None         | None        
+margen = 10.0°
+[Base = 150.0°] comando [t]: [Hombro = 0.0°] comando [t]: [Hombro = 10.0°] comando [t]: [Hombro = 0.0°] comando [t]: [Hombro = 0.0°] comando [t]: [Hombro = 0.0°] comando [t]:   Comando no reconocido.
+[Hombro = 0.0°] comando [t]: [Hombro = 10.0°] comando [t]: [Hombro = 20.0°] comando [t]: [Hombro = 30.0°] comando [t]: [Hombro = 50.0°] comando [t]: [Hombro = 70.0°] comando [t]: [Hombro = 80.0°] comando [t]: [Hombro = 85.0°] comando [t]:   aviso: Hombro no llegó (error 5.0°)
+[Hombro = 80.0°] comando [t]:   aviso: Hombro no llegó (error 4.3°)
+[Hombro = 81.0°] comando [t]:   aviso: Hombro no llegó (error 5.3°)
+[Hombro = 80.0°] comando [t]:   aviso: Hombro no llegó (error 5.5°)
+[Hombro = 79.0°] comando [t]:   aviso: Hombro no llegó (error 5.6°)
+[Hombro = 78.0°] comando [t]:   aviso: Hombro no llegó (error 4.7°)
+[Hombro = 73.0°] comando [t]:   aviso: Hombro no llegó (error 3.7°)
+[Hombro = 74.0°] comando [t]: [Hombro = 0.0°] comando [t]: [Hombro = 40.0°] comando [t]: [Hombro = 60.0°] comando [t]: [Hombro = 70.0°] comando [t]: [Hombro = 80.0°] comando [t]: [Hombro = 81.0°] comando [t]: [Hombro = 82.0°] comando [t]: [Hombro = 82.0°] comando [t]: [Hombro = 0.0°] comando [t]: [Hombro = -50.0°] comando [t]: [Hombro = 0.0°] comando [t]: [Hombro = -40.0°] comando [t]: [Hombro = -45.0°] comando [t]:   aviso: Hombro no llegó (error 4.3°)
+[Hombro = -40.0°] comando [t]:   could not convert string to float: '+5h'
+[Hombro = -40.0°] comando [t]: [Hombro = 0.0°] comando [t]: [Hombro = -40.0°] comando [t]: [Hombro = -41.0°] comando [t]: [Hombro = -42.0°] comando [t]: [Hombro = -41.0°] comando [t]: [Hombro = -41.0°] comando [t]: [Hombro = 0.0°] comando [t]: articulación | extremo inf. | extremo sup.
+-------------+--------------+-------------
+Base         | -150.0       | 150.0       
+Hombro       | -41.0        | 82.0        
+Codo         | None         | None        
+Muñeca       | None         | None        
+Pinza        | None         | None        
+margen = 10.0°
+[Hombro = 0.0°] comando [t]: [Codo = 0.0°] comando [t]: [Codo = 40.0°] comando [t]: [Codo = 80.0°] comando [t]: [Codo = 120.0°] comando [t]: [Codo = 125.0°] comando [t]: [Codo = 125.0°] comando [t]: [Codo = 0.0°] comando [t]: [Codo = -40.0°] comando [t]: [Codo = -80.0°] comando [t]: [Codo = -120.0°] comando [t]: [Codo = -130.0°] comando [t]: [Codo = -140.0°] comando [t]: [Codo = -140.0°] comando [t]: [Codo = 0.0°] comando [t]: [Muñeca = 0.0°] comando [t]: [Muñeca = 40.0°] comando [t]: [Muñeca = 80.0°] comando [t]: [Muñeca = 100.0°] comando [t]: [Muñeca = 105.0°] comando [t]: [Muñeca = 105.0°] comando [t]: [Muñeca = 0.0°] comando [t]: [Muñeca = -40.0°] comando [t]: [Muñeca = -80.0°] comando [t]: [Muñeca = -90.0°] comando [t]:   aviso: Muñeca no llegó (error 4.1°)
+[Muñeca = -110.0°] comando [t]: [Muñeca = 0.0°] comando [t]: [Muñeca = -80.0°] comando [t]: [Muñeca = -90.0°] comando [t]: [Muñeca = -100.0°] comando [t]: [Muñeca = -105.0°] comando [t]: [Muñeca = -105.0°] comando [t]: [Muñeca = 0.0°] comando [t]: [Pinza = 0.0°] comando [t]: [Pinza = 20.0°] comando [t]: [Pinza = 40.0°] comando [t]: [Pinza = 80.0°] comando [t]: [Pinza = 100.0°] comando [t]: [Pinza = 120.0°] comando [t]:   aviso: Pinza no llegó (error 3.3°)
+[Pinza = 140.0°] comando [t]:   exploración: Pinza = 160.0° fuera de [-150.0, 150.0]°
+[Pinza = 140.0°] comando [t]: [Pinza = 0.0°] comando [t]: [Pinza = 120.0°] comando [t]: [Pinza = 130.0°] comando [t]:   aviso: Pinza no llegó (error 2.7°)
+[Pinza = 135.0°] comando [t]:   aviso: Pinza no llegó (error 3.3°)
+[Pinza = 140.0°] comando [t]: [Pinza = 140.0°] comando [t]: [Pinza = 0.0°] comando [t]: [Pinza = -5.0°] comando [t]: [Pinza = -10.0°] comando [t]: [Pinza = -30.0°] comando [t]: [Pinza = -50.0°] comando [t]: [Pinza = 0.0°] comando [t]: [Pinza = -1.0°] comando [t]: [Pinza = -6.0°] comando [t]: [Pinza = -11.0°] comando [t]: [Pinza = -16.0°] comando [t]: [Pinza = -21.0°] comando [t]: [Pinza = -26.0°] comando [t]: [Pinza = 0.0°] comando [t]: articulación | extremo inf. | extremo sup.
+-------------+--------------+-------------
+Base         | -150.0       | 150.0       
+Hombro       | -41.0        | 82.0        
+Codo         | -140.0       | 125.0       
+Muñeca       | -105.0       | 105.0       
+Pinza        | None         | 140.0       
+margen = 10.0°
+[Pinza = 0.0°] comando [t]: [Pinza = 0.0°] comando [t]: articulación | extremo inf. | extremo sup.
+-------------+--------------+-------------
+Base         | -150.0       | 150.0       
+Hombro       | -41.0        | 82.0        
+Codo         | -140.0       | 125.0       
+Muñeca       | -105.0       | 105.0       
+Pinza        | 0.0          | 140.0       
+margen = 10.0°
+[Pinza = 0.0°] comando [t]: 
+Límites guardados en /home/juan/ros2_lyrical/phantom_ws/install/px100_lab5/share/px100_lab5/config/limites.yaml
+Tabla en /home/juan/px100_lab5_resultados/resultados/robot/act06_limites/tabla.md

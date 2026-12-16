@@ -9,7 +9,7 @@
 
 Este repositorio contiene la solución completa del Laboratorio 5: el paquete propio `px100_lab5` (ROS 2, Python) y los paquetes base del curso `pincher_control` y `pincher_description`, construidos a partir de la guía oficial. Con `px100_lab5` se controla el manipulador articulación por articulación y en conjunto. También calibra el cero, aplica los límites seguros y genera trayectorias interpoladas y sinusoidales. Además resuelve la cinemática directa e inversa, permite enseñar y reproducir poses, traza figuras con cinemática inversa y ejecuta una coreografía sincronizada con música.
 
-> **Robot real (15/12/2026).** Actividades 1 a 5 hechas con el PhantomX Pincher del KIT; el paquete quedó adaptado a sus medidas y a la convención q = 0 → brazo recto (ver secciones 3 y 4). Las tablas y gráficas de las actividades 4 a 15 que siguen son de la versión PX100 (offline/RViz) y se regeneran al correrlas en el robot.
+> **Robot real (15/12/2026).** Actividades 1 a 6 hechas con el PhantomX Pincher del KIT; el paquete quedó adaptado a sus medidas y a la convención q = 0 → brazo recto (ver secciones 3 y 4). Las tablas y gráficas de las actividades 4 a 15 que siguen son de la versión PX100 (offline/RViz) y se regeneran al correrlas en el robot.
 
 > **Estado del trabajo.** Todo el software está implementado y se ejecutó completo de dos maneras: sin ROS, con un modelo de servo (`--offline`, carpeta `resultados/offline`), y con ROS 2 Lyrical + RViz en WSL usando el controlador del curso en modo `use_hardware:=false` (carpeta `resultados/rviz`, capturas en `evidencias/rviz`). Las gráficas de desempeño del README salen del modelo de servo porque este incluye retardo y error de cero; en RViz la posición "medida" es la que publica el controlador sin hardware. Cada figura indica su origen en la esquina. Las mediciones que solo pueden hacerse con el robot físico (actividades 1, 2, 5 y 6, el error real de seguimiento y los videos) están marcadas con 🔧. Para tomarlas se ejecutan los mismos comandos contra el robot, y las gráficas se regeneran solas en `resultados/robot/`.
 
@@ -307,7 +307,7 @@ Con la corrección aplicada:
 
 ---
 
-## 7. Actividad 6 - Límites seguros
+## 7. Actividad 6 - Límites seguros ✅
 
 `limites` es un modo de exploración guiada:
 
@@ -334,7 +334,21 @@ Mientras no se mide en el robot, el sistema usa límites provisionales conservad
 | Muñeca | −100 | 100 | 50 |
 | Pinza | −45 | 45 | 45 |
 
-*Límites provisionales en uso.* 🔧 Se reemplazan por los medidos con `ros2 run px100_lab5 limites`.
+*Límites provisionales* (usados hasta la Actividad 5).
+
+**Límites medidos en el robot real (16/12/2026)** con `ros2 run px100_lab5 limites`. Cada articulación se llevó, desde HOME y con las demás quietas, en pasos de 5° y luego de 1°, hasta el último ángulo sin choques, sin tensar cables y sin que el servo se esforzara. Se usó un margen de 10°. El resultado quedó en `config/limites.yaml` y todos los programas lo aplican:
+
+| Articulación | Extremos libres medidos [°] | Límite inferior [°] | Límite superior [°] | Observación |
+|---|---|---|---|---|
+| Base | −150 / 150 | −140 | 140 | el servo no permite más de ±150° |
+| Hombro | −41 / 82 | −31 | 72 | desde 80° hacia adelante el servo ya no alcanzaba la referencia (error de 4-5°) por el peso del brazo |
+| Codo | −140 / 125 | −130 | 115 | — |
+| Muñeca | −105 / 105 | −95 | 95 | a −90° el servo quedó a 4° de la referencia |
+| Pinza | 0 / 140 (y −100 en el otro lado, Act. 2) | −100 | 130 | ver nota |
+
+La pinza tiene dos lados de cierre porque su biela pasa por el punto de apertura máxima (−15.2°) y vuelve a cerrar. Todos los programas usan el lado negativo, entre −100° (cerrada, 13 mm) y −15° (abierta, 35 mm). Por eso el límite inferior se dejó en −100° sin margen, para poder agarrar objetos con la pinza cerrada, y el superior es el tope medido al otro lado (140°) menos el margen. Salida completa de la exploración: [`evidencias/robot/act06_limites.txt`](evidencias/robot/act06_limites.txt).
+
+Con estos límites, la configuración 5 de la Actividad 7 (hombro −35°) queda fuera de rango y el programa la ajusta a −31°.
 
 ---
 

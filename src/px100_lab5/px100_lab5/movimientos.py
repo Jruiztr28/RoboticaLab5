@@ -38,7 +38,7 @@ def revisar_configuraciones(robot):
             finales.append((k, list(q), ''))
             continue
         inf, sup = robot.cfg.limites_deg
-        ajustada = list(np.clip(q, inf, sup))
+        ajustada = [float(v) for v in np.clip(q, inf, sup)]
         # si sigue sin ser segura por la mesa, se reduce el hombro hacia atrás
         while robot.seg.problemas(ajustada) and ajustada[1] > inf[1]:
             ajustada[1] -= 1.0
